@@ -1,9 +1,9 @@
 import { PageShell, PageHeader } from "@/components/layout/PageShell";
-import dbConnect from "@/lib/db";
-import { Course, User } from "@/models";
+import { User, Course } from "@/models";
+
+export const dynamic = "force-dynamic";
 
 export default async function InstructorsPage() {
-  await dbConnect();
   const instructors = await User.find({
     role: "instructor",
     isActive: true,

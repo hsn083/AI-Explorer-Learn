@@ -2,13 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/layout/PageShell";
 import { formatPrice } from "@/lib/catalog-helpers";
-import dbConnect from "@/lib/db";
 import { Course, Package } from "@/models";
 
 export const dynamic = "force-dynamic";
 
 export default async function CourseDetailPage({ params }: { params: { slug: string } }) {
-  await dbConnect();
   const course = await Course.findOne({ slug: params.slug, isPublished: true, isArchived: { $ne: true }, isDeletionPending: { $ne: true } })
     .select("slug title description thumbnail totalLessons duration level category instructor")
     .populate("category", "name")

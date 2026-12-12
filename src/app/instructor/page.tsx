@@ -2,14 +2,13 @@ import Link from "next/link";
 import { BookOpen, ArrowRight } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
-import dbConnect from "@/lib/db";
 import { Course } from "@/models";
+
+export const dynamic = "force-dynamic";
 
 export default async function InstructorHome() {
   const user = await getCurrentUser(["instructor"]);
   if (!user) redirect("/login?portal=instructor&next=%2Finstructor");
-
-  await dbConnect();
   const courses = await Course.find({ instructor: user._id, isDeletionPending: { $ne: true } }).select("title slug").sort({ title: 1 }).lean();
 
   return (

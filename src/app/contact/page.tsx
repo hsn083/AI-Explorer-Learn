@@ -1,10 +1,10 @@
 import { PageShell, PageHeader } from "@/components/layout/PageShell";
-import dbConnect from "@/lib/db";
 import { Settings } from "@/models";
 import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from "@/lib/contact-info";
 
+export const dynamic = "force-dynamic";
+
 export default async function ContactPage() {
-  await dbConnect();
   const rows = await Settings.find({
     key: { $in: ["supportWhatsappNumber", "whatsappBusinessNumber"] },
     isPublic: true,
