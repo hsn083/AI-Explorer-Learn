@@ -1,0 +1,17 @@
+export const ADMIN_SECTIONS = [
+  { slug: "courses", title: "Courses Management", description: "Review and maintain the course catalog." },
+  { slug: "categories", title: "Categories Management", description: "Organize courses into platform categories." },
+  { slug: "packages", title: "Packages Management", description: "Manage course bundles and package settings." },
+  { slug: "lessons", title: "Lessons Management", description: "Review lessons and course learning content." },
+  { slug: "instructors", title: "Instructors Management", description: "Manage instructor accounts and assignments." },
+  { slug: "students", title: "Students Management", description: "Review student accounts and learning activity." },
+  { slug: "orders", title: "Orders Management", description: "Review learner orders and payment status." },
+  { slug: "payments", title: "Payments Management", description: "Review pending manual payment submissions." },
+  { slug: "affiliates", title: "Affiliate Management", description: "Review affiliate accounts and referrals." },
+  { slug: "commissions", title: "Affiliate Commissions", description: "Review earned and pending commissions." },
+  { slug: "wallets", title: "Wallet Management", description: "Review platform wallet balances and activity." },
+  { slug: "withdrawals", title: "Withdrawal Requests", description: "Review affiliate withdrawal requests." },
+  { slug: "reports", title: "Reports & Analytics", description: "Review platform activity and performance." },
+  { slug: "profile", title: "Admin Profile", description: "Review your administrative account details." },
+  { slug: "security", title: "Account Security", description: "Manage your account security settings." },
+] as const;

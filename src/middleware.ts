@@ -1,0 +1,101 @@
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { jwtVerify } from "jose";
+import {
+  AUTH_COOKIE_NAMES,
+  getLoginPortal,
+  getRoleHome,
+  getRolesForPath,
+  isUserRole,
+} from "@/lib/role-routing";
+import { getJwtSecret } from "@/lib/jwt-secret";
+
+// Pages that need a logged-in user
+const protectedPrefixes = ["/dashboard", "/student", "/payments", "/instructor", "/admin"];
+const removedAdminSections = new Set([
+  "settings",
+  "homepage",
+  "blog",
+  "coupons",
+  "notifications",
+  "support",
+  "manual-payment-verification",
+]);
+
+async function getRole(request: NextRequest) {
+  const allowedRoles = getRolesForPath(request.nextUrl.pathname);
+  const roles: Array<keyof typeof AUTH_COOKIE_NAMES> = [
+    "student",
+    "instructor",
+    "affiliate",
+    "admin",
+    "super_admin",
+  ];
+  const candidates = [
+    ...roles.filter((role) => allowedRoles.includes(role)),
+    ...roles.filter((role) => !allowedRoles.includes(role)),
+  ];
+  let secret: Uint8Array;
+  try {
+    secret = new TextEncoder().encode(getJwtSecret());
+  } catch (error) {
+    console.error("Authentication configuration error:", error);
+    return null;
+  }
+  for (const role of candidates) {
+    const token = request.cookies.get(AUTH_COOKIE_NAMES[role])?.value;
+    if (!token) continue;
+    try {
+      const { payload } = await jwtVerify(token, secret);
+      if (isUserRole(payload.role)) return payload.role;
+    } catch {
+      continue;
+    }
+  }
+  return null;
+}
+
+export async function middleware(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const adminSection = pathname.startsWith("/admin/") ? pathname.split("/")[2] : undefined;
+  if (adminSection && removedAdminSections.has(adminSection)) {
+    return new NextResponse("Not Found", { status: 404 });
+  }
+  const role = await getRole(request);
+
+  if (protectedPrefixes.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
+    if (!role) {
+      const url = new URL("/login", request.url);
+      url.searchParams.set("next", `${pathname}${search}`);
+      const portal = getLoginPortal(pathname);
+      if (portal) url.searchParams.set("portal", portal);
+      return NextResponse.redirect(url);
+    }
+
+    const allowedRoles = getRolesForPath(pathname);
+    if (!allowedRoles.includes(role)) {
+      return NextResponse.redirect(new URL(getRoleHome(role), request.url));
+    }
+
+    if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
+      if (role === "student") {
+        const studentPath = pathname.replace(/^\/dashboard/, "/student");
+        return NextResponse.redirect(new URL(`${studentPath}${search}`, request.url));
+      }
+      if (role === "instructor" || role === "admin" || role === "super_admin") {
+        return NextResponse.redirect(new URL(getRoleHome(role), request.url));
+      }
+      if (pathname === "/dashboard") {
+        return NextResponse.redirect(new URL(getRoleHome(role), request.url));
+      }
+      return NextResponse.next();
+    }
+
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+};
