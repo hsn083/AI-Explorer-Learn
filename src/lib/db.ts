@@ -1,10 +1,5 @@
 import mongoose from "mongoose";
 
-if (!process.env.MONGODB_URI) {
-  throw new Error("MONGODB_URI environment variable is required");
-}
-const MONGODB_URI = process.env.MONGODB_URI;
-
 type Cache = { conn: typeof mongoose | null; promise: Promise<typeof mongoose> | null };
 
 const globalWithMongoose = global as typeof globalThis & { _mongoose?: Cache };
@@ -13,8 +8,12 @@ const cached: Cache = globalWithMongoose._mongoose || (globalWithMongoose._mongo
 async function dbConnect() {
   if (cached.conn) return cached.conn;
 
+  if (!process.env.MONGODB_URI) {
+    throw new Error("MONGODB_URI environment variable is required");
+  }
+
   if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI, {
+    cached.promise = mongoose.connect(process.env.MONGODB_URI, {
       bufferCommands: false,
       maxPoolSize: 10,
       serverSelectionTimeoutMS: 5000,
