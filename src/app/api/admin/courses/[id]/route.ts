@@ -33,7 +33,7 @@ const courseSchema = z.object({
   level: z.enum(["beginner", "intermediate", "advanced"]),
   language: z.string().trim().min(2).max(60),
   duration: z.string().trim().min(2).max(100),
-  price: z.number().min(0),
+  price: z.number().min(0).optional(),
   salePrice: z.number().min(0).optional(),
   accessDuration: z.string().trim().max(100).optional(),
   lifetimeAccess: z.boolean().optional(),

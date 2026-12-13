@@ -15,7 +15,7 @@ import {
 import { PageShell } from "@/components/layout/PageShell";
 import { formatPrice } from "@/lib/catalog-helpers";
 import dbConnect from "@/lib/db";
-import { Course, Lesson, Package } from "@/models";
+import { Course, Lesson, Package, User } from "@/models";
 
 export const dynamic = "force-dynamic";
 
@@ -62,15 +62,25 @@ const faqs = [
 
 export default async function HomePage() {
   await dbConnect();
-  const [courseRecords, packages] = await Promise.all([
-    Course.find({ isPublished: true, isArchived: { $ne: true }, isDeletionPending: { $ne: true }, visibility: "public" })
+  const [courseRecords, packages, instructorRecords] = await Promise.all([
+    Course.find({
+      isPublished: true,
+      isArchived: { $ne: true },
+      isDeletionPending: { $ne: true },
+      $or: [{ visibility: "public" }, { visibility: { $exists: false } }],
+    })
       .sort({ isFeatured: -1, totalEnrollments: -1, createdAt: -1 })
       .limit(4)
       .select("_id slug title thumbnail category instructor totalLessons averageRating totalEnrollments isFeatured createdAt")
       .populate<{ category: { name: string } | null }>("category", "name")
-      .populate<{ instructor: { name: string; expertise?: string[] } | null }>("instructor", "name expertise")
+      .populate<{ instructor: { _id: string; name: string; profileImage?: string; biography?: string; expertise?: string[]; qualifications?: string[]; certificateImages?: string[] } | null }>("instructor", "name profileImage biography expertise qualifications certificateImages")
       .lean(),
     Package.find({ isPublished: true }).sort({ isFeatured: -1, createdAt: -1 }).lean(),
+    User.find({ role: "instructor", isActive: true, isSuspended: false })
+      .select("_id name profileImage biography expertise qualifications certificateImages")
+      .sort({ name: 1 })
+      .limit(4)
+      .lean(),
   ]);
   const lessonCounts = await Lesson.aggregate([
     { $match: { course: { $in: courseRecords.map((course) => course._id) }, isPublished: true } },
@@ -84,11 +94,7 @@ export default async function HomePage() {
     lessons: lessonCountByCourse.get(String(course._id)) || 0,
     rating: course.averageRating || 0,
   }));
-  const instructors = Array.from(new Map(
-    courseRecords
-      .filter((course) => course.instructor)
-      .map((course) => [course.instructor!.name, course.instructor!])
-  ).values()).slice(0, 4);
+  const instructors = instructorRecords;
   const stats = [
     { value: "90+", label: "Students", icon: Users },
     { value: "6+", label: "Available courses", icon: BookOpen },
@@ -244,13 +250,26 @@ export default async function HomePage() {
             </div>
             <div className="mentor-grid">
               {instructors.map((instructor, index) => (
-                <article className="mentor-card" key={instructor.name}>
-                  <div className={`mentor-avatar mentor-avatar-${index + 1}`} aria-hidden="true">
-                    {instructor.name.split(" ").map((part) => part[0]).join("")}
-                  </div>
-                  <h3>{instructor.name}</h3>
-                  <p>{instructor.expertise?.slice(0, 2).join(", ") || "Course instructor"}</p>
-                  <span><Star size={14} fill="currentColor" /> Course instructor</span>
+                <article className="mentor-card" key={String(instructor._id)}>
+                  <Link href={`/instructors/${String(instructor._id)}`} className="block">
+                    {instructor.profileImage ? (
+                      <img src={instructor.profileImage} alt={instructor.name} className={`mentor-avatar mentor-avatar-${index + 1} object-cover`} />
+                    ) : (
+                      <div className={`mentor-avatar mentor-avatar-${index + 1}`} aria-hidden="true">
+                        {instructor.name.split(" ").map((part) => part[0]).join("")}
+                      </div>
+                    )}
+                    <h3>{instructor.name}</h3>
+                    <p>{instructor.expertise?.slice(0, 2).join(", ") || "Course instructor"}</p>
+                    {instructor.biography && <p>{instructor.biography}</p>}
+                    {instructor.qualifications?.length ? (
+                      <p>{instructor.qualifications.slice(0, 2).join(" • ")}</p>
+                    ) : null}
+                    {instructor.certificateImages?.length ? (
+                      <p>{instructor.certificateImages.length} certificate image{instructor.certificateImages.length === 1 ? "" : "s"}</p>
+                    ) : null}
+                    <span><Star size={14} fill="currentColor" /> View profile</span>
+                  </Link>
                 </article>
               ))}
             </div>

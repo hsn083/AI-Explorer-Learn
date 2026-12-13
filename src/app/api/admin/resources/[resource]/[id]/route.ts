@@ -26,6 +26,9 @@ export async function PATCH(req: Request, { params }: { params: { resource: stri
       body.role = "instructor";
       delete body.password;
       if (typeof body.expertise === "string") body.expertise = body.expertise.split(",").map((value: string) => value.trim()).filter(Boolean);
+      if (typeof body.certificates === "string") body.certificates = body.certificates.split("\n").map((value: string) => value.trim()).filter(Boolean);
+      if (typeof body.qualifications === "string") body.qualifications = body.qualifications.split("\n").map((value: string) => value.trim()).filter(Boolean);
+      if (Array.isArray(body.certificateImages)) body.certificateImages = body.certificateImages.filter((value: unknown) => typeof value === "string" && /^https?:\/\//i.test(value.trim())).map((value: string) => value.trim());
     }
     const item = await Model.findByIdAndUpdate(params.id, { $set: body }, { new: true, runValidators: true });
     if (!item) return NextResponse.json({ error: "Record not found." }, { status: 404 });

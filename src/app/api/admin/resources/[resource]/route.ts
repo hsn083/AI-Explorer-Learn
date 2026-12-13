@@ -64,6 +64,9 @@ export async function POST(req: Request, { params }: { params: { resource: strin
       body.password = body.password || `Instructor@${Math.random().toString(36).slice(-10)}`;
       body.email = String(body.email || "").trim().toLowerCase();
       if (typeof body.expertise === "string") body.expertise = body.expertise.split(",").map((value: string) => value.trim()).filter(Boolean);
+      if (typeof body.certificates === "string") body.certificates = body.certificates.split("\n").map((value: string) => value.trim()).filter(Boolean);
+      if (typeof body.qualifications === "string") body.qualifications = body.qualifications.split("\n").map((value: string) => value.trim()).filter(Boolean);
+      if (Array.isArray(body.certificateImages)) body.certificateImages = body.certificateImages.filter((value: unknown) => typeof value === "string" && /^https?:\/\//i.test(value.trim())).map((value: string) => value.trim());
     }
     const item = await Model.create(body);
     return NextResponse.json({ success: true, item }, { status: 201 });

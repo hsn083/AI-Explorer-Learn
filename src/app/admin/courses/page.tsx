@@ -18,7 +18,7 @@ interface CourseItem {
   _id: string;
   title: string;
   slug: string;
-  price: number;
+  price?: number;
   isPublished: boolean;
   isArchived?: boolean;
   isDeletionPending?: boolean;
@@ -150,7 +150,7 @@ export default function AdminCoursesPage() {
     try {
       const payload = {
         ...form,
-        price: Number(form.price),
+        price: form.price === "" ? undefined : Number(form.price),
         learningOutcomes: form.learningOutcomes.split("\n").map((value) => value.trim()).filter(Boolean),
         requirements: form.requirements.split("\n").map((value) => value.trim()).filter(Boolean),
         coverImage: form.coverImage,
@@ -285,7 +285,7 @@ export default function AdminCoursesPage() {
           <ImageUploadField label="Course thumbnail" folder="courses" value={form.thumbnail} onChange={(value) => set("thumbnail", value)} required />
           <Field label="Preview video URL (optional)" value={form.previewVideo} onChange={(value) => set("previewVideo", value)} />
           <Field label="Duration" value={form.duration} onChange={(value) => set("duration", value)} required minLength={2} maxLength={100} />
-          <Field label="Price (PKR)" type="number" value={form.price} onChange={(value) => set("price", value)} required min="0" step="any" />
+          <Field label="Price (PKR, optional)" type="number" value={form.price} onChange={(value) => set("price", value)} min="0" step="any" />
           <Field label="Sale price (PKR, optional)" type="number" value={form.salePrice} onChange={(value) => set("salePrice", value)} />
           <Field label="Course access duration" value={form.accessDuration} onChange={(value) => set("accessDuration", value)} />
           <Field label="Language" value={form.language} onChange={(value) => set("language", value)} required minLength={2} maxLength={60} />
@@ -332,7 +332,7 @@ export default function AdminCoursesPage() {
         <div className="mt-3 space-y-3">
           {courses.map((course) => (
             <article key={course._id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 bg-white p-4">
-              <div><p className="font-semibold text-text">{course.title} {course.isDeletionPending ? <span className="ml-1 rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-800">Deletion pending</span> : course.isArchived && <span className="ml-1 rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">Archived</span>}</p><p className="text-xs text-slate-500">{course.slug} · {course.isDeletionPending ? "Deletion pending" : course.isArchived ? "Archived" : course.isPublished ? "Published" : "Draft"} · PKR {course.price}</p></div>
+              <div><p className="font-semibold text-text">{course.title} {course.isDeletionPending ? <span className="ml-1 rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-800">Deletion pending</span> : course.isArchived && <span className="ml-1 rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">Archived</span>}</p><p className="text-xs text-slate-500">{course.slug} · {course.isDeletionPending ? "Deletion pending" : course.isArchived ? "Archived" : course.isPublished ? "Published" : "Draft"}{course.price != null ? ` · PKR ${course.price}` : ""}</p></div>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => edit(course)} disabled={course.isDeletionPending}>Edit</Button>
                 {course.isDeletionPending

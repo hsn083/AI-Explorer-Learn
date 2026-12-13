@@ -13,7 +13,7 @@ export interface ICourse extends Document {
   level: "beginner" | "intermediate" | "advanced";
   language: string;
   duration: string; // e.g., "4 weeks", "10 hours"
-  price: number;
+  price?: number;
   salePrice?: number;
   accessDuration?: string;
   lifetimeAccess: boolean;
@@ -59,7 +59,7 @@ const courseSchema = new Schema<ICourse>(
     },
     language: { type: String, default: "English" },
     duration: { type: String, required: true },
-    price: { type: Number, required: true, min: 0 },
+    price: { type: Number, min: 0 },
     salePrice: { type: Number, min: 0 },
     accessDuration: { type: String, default: "Lifetime" },
     lifetimeAccess: { type: Boolean, default: true },

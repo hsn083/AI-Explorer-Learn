@@ -21,6 +21,9 @@ export interface IUser extends Document {
   profileImage?: string;
   biography?: string;
   expertise?: string[];
+  certificates?: string[];
+  certificateImages?: string[];
+  qualifications?: string[];
   lastLoginAt?: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -50,6 +53,9 @@ const userSchema = new Schema<IUser>(
     profileImage: { type: String },
     biography: { type: String, trim: true },
     expertise: [{ type: String, trim: true }],
+    certificates: [{ type: String, trim: true }],
+    certificateImages: [{ type: String, trim: true }],
+    qualifications: [{ type: String, trim: true }],
     lastLoginAt: { type: Date },
   },
   { timestamps: true }

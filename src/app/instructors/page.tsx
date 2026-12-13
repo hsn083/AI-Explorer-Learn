@@ -1,15 +1,18 @@
+import Link from "next/link";
 import { PageShell, PageHeader } from "@/components/layout/PageShell";
+import dbConnect from "@/lib/db";
 import { User, Course } from "@/models";
 
 export const dynamic = "force-dynamic";
 
 export default async function InstructorsPage() {
+  await dbConnect();
   const instructors = await User.find({
     role: "instructor",
     isActive: true,
     isSuspended: false,
   })
-    .select("_id name")
+    .select("_id name profileImage biography expertise qualifications certificateImages")
     .sort({ name: 1 })
     .lean();
   const courses = instructors.length
@@ -41,15 +44,23 @@ export default async function InstructorsPage() {
             No instructors are currently listed. Please check back soon.
           </p>
         ) : instructors.map((instructor) => (
-          <div key={String(instructor._id)} className="card min-w-0 p-3 text-center sm:p-6">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-lg font-bold text-white sm:h-16 sm:w-16 sm:text-2xl">
-              {instructor.name.charAt(0)}
-            </div>
+          <Link href={`/instructors/${String(instructor._id)}`} key={String(instructor._id)} className="card block min-w-0 p-3 text-center transition-shadow hover:shadow-md sm:p-6">
+            {instructor.profileImage ? (
+              <img src={instructor.profileImage} alt={instructor.name} className="mx-auto mb-3 h-16 w-16 rounded-full object-cover sm:h-20 sm:w-20" />
+            ) : (
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-lg font-bold text-white sm:h-16 sm:w-16 sm:text-2xl">
+                {instructor.name.charAt(0)}
+              </div>
+            )}
             <h3 className="break-words text-sm font-bold text-text sm:text-base">{instructor.name}</h3>
+            {instructor.biography && <p className="mt-2 break-words text-[10px] text-slate-500 sm:text-xs">{instructor.biography}</p>}
+            {instructor.expertise?.length ? (
+              <p className="mt-2 break-words text-[10px] text-primary sm:text-xs">{instructor.expertise.join(", ")}</p>
+            ) : null}
             <p className="mt-1 break-words text-[10px] text-slate-500 sm:text-sm">
               {coursesByInstructor.get(String(instructor._id))?.join(", ") || "Courses coming soon"}
             </p>
-          </div>
+          </Link>
         ))}
       </div>
     </PageShell>
