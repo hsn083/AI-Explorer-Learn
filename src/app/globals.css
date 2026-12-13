@@ -498,11 +498,3 @@
   from { opacity: .8; transform: translateX(-10px); }
   to { opacity: 1; transform: translateX(0); }
 }
-
-
-/* Hide only the hero image on mobile; keep all other styling unchanged. */
-@media (max-width: 640px) {
-  .hero-visual {
-    display: none !important;
-  }
-}
