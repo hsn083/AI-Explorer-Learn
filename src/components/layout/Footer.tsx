@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { GraduationCap } from "lucide-react";
-import { SUPPORT_EMAIL, SUPPORT_PHONE, SUPPORT_PHONE_DISPLAY } from "@/lib/contact-info";
+import {
+  SUPPORT_EMAIL,
+  SUPPORT_LOCATION,
+  SUPPORT_PHONE,
+  SUPPORT_PHONE_DISPLAY,
+  SUPPORT_SECONDARY_PHONE,
+  SUPPORT_SECONDARY_PHONE_DISPLAY,
+} from "@/lib/contact-info";
 
 export function Footer() {
   return (
@@ -48,17 +55,19 @@ export function Footer() {
                 <span className="text-slate-500">📱</span>
                 <a href={`tel:${SUPPORT_PHONE}`} className="hover:text-primary transition-colors">{SUPPORT_PHONE_DISPLAY}</a>
               </li>
+              <li className="flex items-center gap-3">
+                <span className="text-slate-500">📱</span>
+                <a href={`tel:${SUPPORT_SECONDARY_PHONE}`} className="hover:text-primary transition-colors">{SUPPORT_SECONDARY_PHONE_DISPLAY}</a>
+              </li>
+              <li className="flex items-start gap-3">
+                <span className="text-slate-500">📍</span>
+                <span>{SUPPORT_LOCATION}</span>
+              </li>
             </ul>
           </div>
         </div>
         <div className="flex flex-col items-center justify-between gap-4 border-t border-[#d4e2f5] pb-16 pt-6 text-xs text-slate-500 sm:pb-20 sm:pt-8 sm:text-sm md:flex-row lg:pb-0 lg:pr-16 2xl:pr-0">
-          <p className="text-center">© {new Date().getFullYear()} AI Explorer. All rights reserved.</p>
-          <div className="flex flex-wrap justify-center gap-x-3 gap-y-2 sm:gap-4">
-            <a href="#" className="hover:text-primary transition-colors">Facebook</a>
-            <a href="#" className="hover:text-primary transition-colors">Twitter</a>
-            <a href="#" className="hover:text-primary transition-colors">Instagram</a>
-            <a href="#" className="hover:text-primary transition-colors">YouTube</a>
-          </div>
+          <p className="-translate-y-4 text-center">© {new Date().getFullYear()} AI Explorer. All rights reserved.</p>
         </div>
       </div>
     </footer>
