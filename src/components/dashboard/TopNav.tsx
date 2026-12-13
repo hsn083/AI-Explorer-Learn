@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Bell, Menu, Search, User as UserIcon } from "lucide-react";
+import { DashboardBrand } from "@/components/dashboard/DashboardBrand";
 
 interface Me {
   name: string;
@@ -23,6 +24,7 @@ export function TopNav({
   const [me, setMe] = useState<Me | null>(null);
   const pathname = usePathname();
   const portal = pathname.startsWith("/dashboard") ? "affiliate" : "student";
+  const dashboardHome = portal === "affiliate" ? "/dashboard" : "/student";
 
   useEffect(() => {
     apiFetch(`/api/auth/me?portal=${portal}`)
@@ -39,7 +41,10 @@ export function TopNav({
         <button type="button" onClick={onMenuOpen} aria-label="Open dashboard menu" aria-expanded={menuOpen} aria-controls="dashboard-mobile-navigation" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden">
           <Menu className="h-5 w-5" />
         </button>
-        <div className="truncate text-sm font-semibold text-slate-600">Dashboard</div>
+        <div className="lg:hidden">
+          <DashboardBrand href={dashboardHome} compact />
+        </div>
+        <div className="hidden truncate text-sm font-semibold text-slate-600 sm:block lg:block">Dashboard</div>
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5 sm:gap-4">

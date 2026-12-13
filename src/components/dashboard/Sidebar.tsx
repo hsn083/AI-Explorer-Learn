@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { notifyAuthStateChanged } from "@/lib/auth-events";
+import { DashboardBrand } from "@/components/dashboard/DashboardBrand";
 import {
   LayoutDashboard,
   Play,
@@ -118,12 +119,7 @@ export function Sidebar({
     <>
       <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 flex-col border-r border-slate-100 bg-white lg:flex">
         <div className="flex h-16 items-center justify-between border-b border-slate-100 bg-slate-50 px-6">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary font-bold text-white">
-              AI
-            </div>
-            <span className="font-bold text-xl text-navy">AI Explorer</span>
-          </div>
+          <DashboardBrand href={basePath} />
         </div>
         <nav aria-label="Dashboard navigation" className="flex-1 overflow-y-auto py-6">
           <div className="space-y-1 px-4">{renderLinks()}</div>
@@ -144,10 +140,7 @@ export function Sidebar({
             className="mobile-menu-panel relative flex h-full w-72 max-w-[calc(100vw-2rem)] flex-col border-r border-slate-100 bg-white shadow-xl"
           >
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-100 bg-slate-50 px-5">
-              <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary font-bold text-white">AI</div>
-                <span className="font-bold text-lg text-navy">AI Explorer</span>
-              </div>
+              <DashboardBrand href={basePath} compact />
               <button type="button" onClick={onMobileClose} aria-label="Close dashboard menu" className="rounded-lg p-2 text-slate-600 hover:bg-slate-200">
                 <X className="h-5 w-5" />
               </button>
