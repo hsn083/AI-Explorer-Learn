@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { ResetDataButton } from "@/components/admin/ResetDataButton";
@@ -5,8 +6,11 @@ import { SignOutButton } from "@/components/admin/SignOutButton";
 import { getCurrentUser } from "@/lib/auth";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const pathname = headers().get("x-ai-explorer-pathname");
+  if (pathname === "/admin/login") return <>{children}</>;
+
   const user = await getCurrentUser(["admin", "super_admin"]);
-  if (!user) redirect("/login?portal=admin&next=%2Fadmin");
+  if (!user) redirect("/admin/login");
 
   return (
     <div className="min-h-screen bg-slate-50">

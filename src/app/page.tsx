@@ -122,14 +122,17 @@ export default async function HomePage() {
             </div>
 
             <div className="hero-visual">
-              <Image
-                src="/hero.png"
-                alt="Student learning online with AI Explorer"
-                width={1536}
-                height={1024}
-                sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 690px"
-                priority
-              />
+              <picture>
+                <source media="(max-width: 640px)" srcSet="/mobile%20hero.png" />
+                <Image
+                  src="/hero.png"
+                  alt="Student learning online with AI Explorer"
+                  width={1536}
+                  height={1024}
+                  sizes="(max-width: 640px) 100vw, (max-width: 900px) 50vw, 690px"
+                  priority
+                />
+              </picture>
             </div>
             <div className="hero-proof">
               <span><BookOpen size={17} /> Expert Instructors</span>

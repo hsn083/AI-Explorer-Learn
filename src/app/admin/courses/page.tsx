@@ -284,7 +284,6 @@ export default function AdminCoursesPage() {
           <Field label="Short description" value={form.shortDescription} onChange={(value) => set("shortDescription", value)} required minLength={5} maxLength={300} />
           <ImageUploadField label="Course thumbnail" folder="courses" value={form.thumbnail} onChange={(value) => set("thumbnail", value)} required />
           <Field label="Preview video URL (optional)" value={form.previewVideo} onChange={(value) => set("previewVideo", value)} />
-          <ImageUploadField label="Course cover image" folder="courses" value={form.coverImage} onChange={(value) => set("coverImage", value)} />
           <Field label="Duration" value={form.duration} onChange={(value) => set("duration", value)} required minLength={2} maxLength={100} />
           <Field label="Price (PKR)" type="number" value={form.price} onChange={(value) => set("price", value)} required min="0" step="any" />
           <Field label="Sale price (PKR, optional)" type="number" value={form.salePrice} onChange={(value) => set("salePrice", value)} />

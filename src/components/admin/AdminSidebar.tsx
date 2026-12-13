@@ -24,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { ADMIN_SECTIONS } from "@/lib/admin-sections";
+import { DashboardBrand } from "@/components/dashboard/DashboardBrand";
 
 const iconBySlug = {
   courses: BookOpen,
@@ -98,10 +99,9 @@ export function AdminSidebar() {
   return (
     <>
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 flex-col border-r border-slate-100 bg-white lg:flex">
-        <Link href="/admin" className="flex h-16 items-center gap-3 border-b border-slate-100 px-6">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary font-bold text-white">AI</span>
-          <span className="font-bold text-lg text-navy">AI Explorer <span className="text-xs font-medium text-slate-400">ADMIN</span></span>
-        </Link>
+        <div className="flex h-16 items-center border-b border-slate-100 px-6">
+          <DashboardBrand href="/admin" />
+        </div>
         <nav aria-label="Admin navigation" className="flex-1 space-y-1 overflow-y-auto p-4">
           <NavigationLinks />
         </nav>
@@ -129,10 +129,9 @@ export function AdminSidebar() {
             className="mobile-menu-panel relative flex h-full w-72 max-w-[calc(100vw-2rem)] flex-col border-r border-slate-100 bg-white shadow-xl"
           >
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-100 px-5">
-              <Link href="/admin" onClick={() => setMobileOpen(false)} className="flex min-w-0 items-center gap-3">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary font-bold text-white">AI</span>
-                <span className="truncate font-bold text-lg text-navy">AI Explorer <span className="text-xs font-medium text-slate-400">ADMIN</span></span>
-              </Link>
+              <div onClick={() => setMobileOpen(false)}>
+                <DashboardBrand href="/admin" compact />
+              </div>
               <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close admin menu" className="rounded-lg p-2 text-slate-500 hover:bg-slate-100">
                 <X className="h-5 w-5" />
               </button>

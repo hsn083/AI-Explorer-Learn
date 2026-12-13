@@ -55,26 +55,43 @@ async function getRole(request: NextRequest) {
   return null;
 }
 
+function getProtectedLoginUrl(request: NextRequest): URL {
+  const { pathname, search } = request.nextUrl;
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return new URL("/admin/login", request.url);
+  }
+
+  const url = new URL("/login", request.url);
+  url.searchParams.set("next", `${pathname}${search}`);
+  const portal = getLoginPortal(pathname);
+  if (portal) url.searchParams.set("portal", portal);
+  return url;
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-ai-explorer-pathname", pathname);
+  const nextResponse = () => NextResponse.next({
+    request: { headers: requestHeaders },
+  });
   const adminSection = pathname.startsWith("/admin/") ? pathname.split("/")[2] : undefined;
   if (adminSection && removedAdminSections.has(adminSection)) {
     return new NextResponse("Not Found", { status: 404 });
+  }
+  if (pathname === "/admin/login") {
+    return nextResponse();
   }
   const role = await getRole(request);
 
   if (protectedPrefixes.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
     if (!role) {
-      const url = new URL("/login", request.url);
-      url.searchParams.set("next", `${pathname}${search}`);
-      const portal = getLoginPortal(pathname);
-      if (portal) url.searchParams.set("portal", portal);
-      return NextResponse.redirect(url);
+      return NextResponse.redirect(getProtectedLoginUrl(request));
     }
 
     const allowedRoles = getRolesForPath(pathname);
     if (!allowedRoles.includes(role)) {
-      return NextResponse.redirect(new URL(getRoleHome(role), request.url));
+      return NextResponse.redirect(getProtectedLoginUrl(request));
     }
 
     if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
@@ -88,7 +105,7 @@ export async function middleware(request: NextRequest) {
       if (pathname === "/dashboard") {
         return NextResponse.redirect(new URL(getRoleHome(role), request.url));
       }
-      return NextResponse.next();
+      return nextResponse();
     }
 
   }

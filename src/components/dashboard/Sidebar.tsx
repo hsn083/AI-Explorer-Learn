@@ -5,6 +5,7 @@ import { apiFetch, readApiResponse } from "@/lib/api-response";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { toast } from "react-hot-toast";
 import { notifyAuthStateChanged } from "@/lib/auth-events";
 import { DashboardBrand } from "@/components/dashboard/DashboardBrand";
@@ -49,7 +50,12 @@ export function Sidebar({
 }) {
   const pathname = usePathname();
   const [basePath, setBasePath] = useState("/student");
+  const [mounted, setMounted] = useState(false);
   const portal = pathname.startsWith("/dashboard") ? "affiliate" : "student";
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     apiFetch(`/api/auth/me?portal=${portal}`)
@@ -125,7 +131,7 @@ export function Sidebar({
           <div className="space-y-1 px-4">{renderLinks()}</div>
         </nav>
       </aside>
-      {mobileMenuOpen && (
+      {mounted && mobileMenuOpen && createPortal(
         <div id="dashboard-mobile-navigation" className="mobile-menu-overlay fixed inset-0 z-[70] lg:hidden">
           <button
             type="button"
@@ -149,7 +155,8 @@ export function Sidebar({
               <div className="space-y-1 px-3">{renderLinks()}</div>
             </nav>
           </aside>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

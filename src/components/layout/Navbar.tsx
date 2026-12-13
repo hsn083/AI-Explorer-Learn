@@ -4,6 +4,7 @@ import { apiFetch, readApiResponse } from "@/lib/api-response";
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { ChevronDown, GraduationCap, LogOut, Menu, UserCircle, X } from "lucide-react";
 import { toast } from "react-hot-toast";
@@ -30,6 +31,7 @@ export function Navbar() {
   const [student, setStudent] = useState<StudentSession | null>(null);
   const [sessionLoaded, setSessionLoaded] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
 
   const refreshSession = useCallback(async () => {
@@ -50,6 +52,10 @@ export function Navbar() {
     } finally {
       setSessionLoaded(true);
     }
+  }, []);
+
+  useEffect(() => {
+    setMounted(true);
   }, []);
 
   useEffect(() => {
@@ -222,27 +228,32 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile menu */}
-      {mobileMenuOpen && (
-        <div className="mobile-menu-overlay fixed inset-0 z-[60] bg-slate-900/90 backdrop-blur-sm lg:hidden">
-          <div
+      {mounted && mobileMenuOpen && createPortal(
+        <div className="mobile-menu-overlay fixed inset-0 z-[60] lg:hidden">
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={() => setMobileMenuOpen(false)}
+            className="absolute inset-0 bg-slate-950/50"
+          />
+          <aside
             id="public-mobile-menu"
             role="dialog"
             aria-modal="true"
             aria-label="Main navigation"
-            className="mobile-menu-panel mx-auto flex h-full w-full max-w-lg flex-col overflow-y-auto p-4 sm:p-6"
+            className="mobile-menu-panel relative flex h-full w-72 max-w-[calc(100vw-2rem)] flex-col overflow-y-auto bg-white p-4 shadow-2xl sm:w-80 sm:p-6"
           >
-            <div className="flex items-center justify-between border-b border-white/15 pb-4">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-4">
               <Link href="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-2">
-                <GraduationCap className="h-8 w-8 text-white" aria-hidden="true" />
-                <span className="font-bold text-lg text-white">AI Explorer</span>
+                <GraduationCap className="h-8 w-8 text-primary" aria-hidden="true" />
+                <span className="font-bold text-lg text-navy">AI Explorer</span>
               </Link>
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close menu"
-                className="text-white hover:bg-white/10 hover:text-white"
+                className="text-slate-600 hover:bg-slate-100 hover:text-slate-900"
               >
                 <X className="w-5 h-5" />
               </Button>
@@ -253,13 +264,13 @@ export function Navbar() {
                 key={link.name}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="rounded-xl px-4 py-3 text-lg font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white"
+                className="rounded-xl px-4 py-3 text-lg font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-primary"
               >
                 {link.name}
               </Link>
             ))}
             </nav>
-            <div className="mt-5 space-y-3 border-t border-white/15 pt-5">
+            <div className="mt-5 space-y-3 border-t border-slate-200 pt-5">
               {sessionLoaded && (student ? (
                 <>
                   <Button fullWidth asChild>
@@ -291,8 +302,9 @@ export function Navbar() {
                 </>
               ))}
             </div>
-          </div>
-        </div>
+          </aside>
+        </div>,
+        document.body
       )}
     </nav>
   );
