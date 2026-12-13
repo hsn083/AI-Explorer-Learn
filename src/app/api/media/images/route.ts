@@ -17,7 +17,7 @@ const folders = new Set<CloudinaryImageFolder>([
 ]);
 
 export async function POST(req: Request) {
-  const auth = await requireUser(["student", "affiliate", "instructor", "admin", "super_admin"]);
+  const auth = await requireUser(["admin", "super_admin"]);
   if (auth.error) return auth.error;
 
   try {
@@ -34,6 +34,7 @@ export async function POST(req: Request) {
     const mayUpload =
       folder === "profiles" ||
       (folder === "instructors" && (isAdmin || isInstructor)) ||
+      (folder === "courses" && isAdmin) ||
       isAdmin;
     if (!mayUpload) return NextResponse.json({ error: "You are not allowed to upload images to this category." }, { status: 403 });
     if (!fileValue || typeof fileValue === "string" || !("arrayBuffer" in fileValue)) {
