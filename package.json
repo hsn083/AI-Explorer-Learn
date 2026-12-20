@@ -9,7 +9,8 @@
     "start": "next start",
     "lint": "next lint",
     "seed": "tsx scripts/seed.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "migrate:course-text-index": "tsx scripts/migrate-course-text-index.ts"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.1.0",

@@ -93,7 +93,10 @@ courseSchema.index({ isPublished: 1 });
 courseSchema.index({ isFeatured: 1 });
 courseSchema.index({ price: 1 });
 courseSchema.index({ createdAt: -1 });
-courseSchema.index({ title: "text", description: "text" });
+courseSchema.index(
+  { title: "text", description: "text" },
+  { name: "title_text_description_text", default_language: "english", language_override: "_textLanguage" }
+);
 
 export const Course: Model<ICourse> =
   (mongoose.models.Course as Model<ICourse>) || mongoose.model<ICourse>("Course", courseSchema);
