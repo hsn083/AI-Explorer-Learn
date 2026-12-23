@@ -683,7 +683,7 @@ NEXT_PUBLIC_APP_URL=http://localhost:3000
 
 Add any additional environment variables required by the actual application.
 
-For production, set `NEXT_PUBLIC_APP_URL=https://www.aiexploreracademy.online` in your hosting provider and configure `GOOGLE_SITE_VERIFICATION` with the verification token from Google Search Console. The production sitemap is available at `https://www.aiexploreracademy.online/sitemap.xml`.
+For production, set `NEXT_PUBLIC_APP_URL=https://www.aiexploreracademy.online` in your hosting provider. The Google Search Console verification meta tag is preconfigured; `GOOGLE_SITE_VERIFICATION` or the homepage Google verification code in Admin Settings can override its token. The production sitemap is available at `https://www.aiexploreracademy.online/sitemap.xml`.
 
 **Important:** Never upload `.env.local` or private API credentials to GitHub.
 

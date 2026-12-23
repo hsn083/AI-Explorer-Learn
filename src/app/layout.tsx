@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
-import { SITE_URL } from "@/lib/site-url";
+import { GOOGLE_SITE_VERIFICATION_CODE, SITE_URL } from "@/lib/site-url";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair" });
@@ -28,9 +28,7 @@ export const metadata: Metadata = {
     follow: true,
     googleBot: { index: true, follow: true, "max-video-preview": -1, "max-image-preview": "large", "max-snippet": -1 },
   },
-  ...(process.env.GOOGLE_SITE_VERIFICATION
-    ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
-    : {}),
+  verification: { google: GOOGLE_SITE_VERIFICATION_CODE },
   openGraph: {
     title: "AI Explorer | Practical Online Courses in Pakistan",
     description: "Learn practical digital skills and build your career with flexible online courses from AI Explorer.",

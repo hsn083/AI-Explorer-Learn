@@ -17,7 +17,7 @@ import { formatPrice } from "@/lib/catalog-helpers";
 import dbConnect from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import type { Metadata } from "next";
-import { SITE_URL } from "@/lib/site-url";
+import { GOOGLE_SITE_VERIFICATION_CODE, SITE_URL } from "@/lib/site-url";
 import { Course, Lesson, Package, User } from "@/models";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
     : undefined;
   const verificationCode = typeof settings.googleVerificationCode === "string" && settings.googleVerificationCode.trim()
     ? settings.googleVerificationCode.trim()
-    : process.env.GOOGLE_SITE_VERIFICATION;
+    : GOOGLE_SITE_VERIFICATION_CODE;
 
   return {
     title,
