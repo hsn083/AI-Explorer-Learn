@@ -180,10 +180,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, message: "Payment rejected. The student can resubmit proof." });
     }
 
-    if (order.deletedCourseSnapshot) {
+    if (!order.package && order.deletedCourseSnapshot) {
       return NextResponse.json({ error: "This course was permanently deleted. Its historical payment cannot grant new course access." }, { status: 409 });
     }
-    if (order.course && !await Course.exists({ _id: order.course, isDeletionPending: { $ne: true } })) {
+    if (!order.package && order.course && !await Course.exists({ _id: order.course, isDeletionPending: { $ne: true } })) {
       return NextResponse.json({ error: "This course is no longer available and cannot grant new access." }, { status: 409 });
     }
 

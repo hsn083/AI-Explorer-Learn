@@ -45,10 +45,10 @@ export async function POST(req: Request) {
       $or: [{ orderNumber: orderReference }, { invoiceNumber: orderReference }],
     });
     if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
-    if (order.deletedCourseSnapshot) {
+    if (!order.package && order.deletedCourseSnapshot) {
       return NextResponse.json({ error: "This course was permanently deleted, so its historical order cannot accept new payment submissions." }, { status: 409 });
     }
-    if (order.course && !await Course.exists({ _id: order.course, isDeletionPending: { $ne: true } })) {
+    if (!order.package && order.course && !await Course.exists({ _id: order.course, isDeletionPending: { $ne: true } })) {
       return NextResponse.json({ error: "This course is no longer available for payment submission." }, { status: 409 });
     }
     if (!["pending", "rejected"].includes(order.status)) {
