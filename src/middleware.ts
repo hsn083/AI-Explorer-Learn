@@ -9,6 +9,7 @@ import {
   isUserRole,
 } from "@/lib/role-routing";
 import { getJwtSecret } from "@/lib/jwt-secret";
+import { SITE_URL } from "@/lib/site-url";
 
 // Pages that need a logged-in user
 const protectedPrefixes = ["/dashboard", "/student", "/payments", "/instructor", "/admin"];
@@ -70,6 +71,20 @@ function getProtectedLoginUrl(request: NextRequest): URL {
 
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  if (process.env.NODE_ENV === "production") {
+    const canonicalUrl = new URL(SITE_URL);
+    const apexHost = canonicalUrl.hostname.replace(/^www\./, "");
+    const requestedHost = request.nextUrl.hostname.toLowerCase();
+    if (
+      (requestedHost === apexHost && canonicalUrl.hostname !== apexHost) ||
+      (requestedHost === canonicalUrl.hostname && request.nextUrl.protocol !== "https:")
+    ) {
+      const redirectUrl = request.nextUrl.clone();
+      redirectUrl.hostname = canonicalUrl.hostname;
+      redirectUrl.protocol = "https:";
+      return NextResponse.redirect(redirectUrl, 308);
+    }
+  }
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-ai-explorer-pathname", pathname);
   const nextResponse = () => NextResponse.next({

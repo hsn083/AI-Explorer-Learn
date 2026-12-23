@@ -30,6 +30,7 @@ export default function AdminOrdersPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [loading, setLoading] = useState(true);
+  const [confirmingOrderId, setConfirmingOrderId] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -51,6 +52,30 @@ export default function AdminOrdersPage() {
 
   useEffect(() => { load(); }, [load]);
 
+  const confirmWhatsAppPayment = async (order: AdminOrder) => {
+    if (!window.confirm(`Confirm that payment for order ${order.orderNumber || order.invoiceNumber} was received on WhatsApp?`)) return;
+    setConfirmingOrderId(order._id);
+    try {
+      const response = await apiFetch("/api/admin/payments/approve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: order._id,
+          action: "approve",
+          adminNotes: "Payment confirmed via WhatsApp in Orders Management.",
+        }),
+      });
+      const data = await readApiResponse(response);
+      if (!response.ok) throw new Error(data.error || "Could not confirm payment.");
+      toast.success("Payment confirmed and package access activated.");
+      await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not confirm payment.");
+    } finally {
+      setConfirmingOrderId("");
+    }
+  };
+
   return (
     <div className="mx-auto max-w-7xl">
       <h1 className="text-2xl font-bold text-text">Orders Management</h1>
@@ -71,7 +96,7 @@ export default function AdminOrdersPage() {
       <div className="overflow-x-auto rounded-2xl border border-slate-100 bg-white shadow-sm">
         <table className="w-full min-w-[900px] text-left text-sm">
           <thead className="border-b border-slate-100 text-slate-500">
-            <tr>{["Order", "Student", "Course / Package", "Amount", "Payment", "Date", "Status"].map((item) => <th key={item} className="p-4 font-medium">{item}</th>)}</tr>
+            <tr>{["Order", "Student", "Course / Package", "Amount", "Payment", "Date", "Status", "Actions"].map((item) => <th key={item} className="p-4 font-medium">{item}</th>)}</tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {orders.map((order) => {
@@ -90,6 +115,19 @@ export default function AdminOrdersPage() {
                   <td className="p-4">{payment ? `${payment.method} · ${payment.status}` : "Not submitted"}</td>
                   <td className="p-4">{new Date(order.createdAt).toLocaleDateString()}</td>
                   <td className="p-4 capitalize">{order.status.replace(/_/g, " ")}</td>
+                  <td className="p-4">
+                    {order.package && ["pending", "pending_verification", "rejected"].includes(order.status) ? (
+                      <Button
+                        size="sm"
+                        onClick={() => void confirmWhatsAppPayment(order)}
+                        disabled={Boolean(confirmingOrderId)}
+                      >
+                        {confirmingOrderId === order._id ? "Confirming..." : "Confirm WhatsApp payment"}
+                      </Button>
+                    ) : ["approved", "paid"].includes(order.status) ? (
+                      <span className="text-xs text-green-700">Confirmed</span>
+                    ) : "—"}
+                  </td>
                 </tr>
               );
             })}

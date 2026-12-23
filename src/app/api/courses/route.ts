@@ -7,9 +7,13 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     await dbConnect();
-    const courses = await Course.find({ isPublished: true, isArchived: { $ne: true }, isDeletionPending: { $ne: true } })
+    const courses = await Course.find({
+      $or: [{ isPublished: true }, { isComingSoon: true }],
+      isArchived: { $ne: true },
+      isDeletionPending: { $ne: true },
+    })
       .sort({ createdAt: -1 })
-      .select("slug title thumbnail level totalLessons averageRating category instructor")
+      .select("slug title thumbnail level totalLessons averageRating category instructor isComingSoon")
       .populate("category", "name slug")
       .populate("instructor", "name")
       .lean();

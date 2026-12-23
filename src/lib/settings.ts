@@ -1,10 +1,11 @@
 import dbConnect from "@/lib/db";
 import { Settings } from "@/models";
+import { SITE_URL } from "@/lib/site-url";
 
 export const DEFAULT_PUBLIC_SETTINGS = {
   websiteName: "AI Explorer",
   websiteDescription: "Learn practical AI skills.",
-  websiteUrl: "",
+  websiteUrl: SITE_URL,
   homepageWelcome: "Welcome to AI Explorer",
   homepageHeroTitle: "Learn skills.",
   homepageHeroAccent: "Build your future.",

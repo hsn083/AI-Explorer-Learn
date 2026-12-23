@@ -26,6 +26,7 @@ export interface ICourse extends Document {
   requirements: string[];
   isPublished: boolean;
   isFeatured: boolean;
+  isComingSoon: boolean;
   isDeletionPending: boolean;
   deletionRequestedBy?: Types.ObjectId;
   deletionRequestedAt?: Date;
@@ -72,6 +73,7 @@ const courseSchema = new Schema<ICourse>(
     requirements: [{ type: String }],
     isPublished: { type: Boolean, default: false },
     isFeatured: { type: Boolean, default: false },
+    isComingSoon: { type: Boolean, default: false },
     isDeletionPending: { type: Boolean, default: false },
     deletionRequestedBy: { type: Schema.Types.ObjectId, ref: "User" },
     deletionRequestedAt: { type: Date },

@@ -1,6 +1,7 @@
 import nodemailer from "nodemailer";
 import dbConnect from "@/lib/db";
 import { Settings } from "@/models";
+import { getApplicationOrigin } from "@/lib/site-url";
 
 export interface EmailOptions {
   to: string;
@@ -46,11 +47,11 @@ export async function sendEmail({ to, subject, html, text }: EmailOptions) {
 }
 
 export function getEmailVerificationUrl(token: string) {
-  return `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/verify-email?token=${token}`;
+  return `${getApplicationOrigin()}/verify-email?token=${token}`;
 }
 
 export function getPasswordResetUrl(token: string) {
-  return `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/reset-password?token=${token}`;
+  return `${getApplicationOrigin()}/reset-password?token=${token}`;
 }
 
 export function verificationEmailHTML(name: string, url: string) {

@@ -1,14 +1,55 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/layout/PageShell";
 import { formatPrice } from "@/lib/catalog-helpers";
+import dbConnect from "@/lib/db";
 import { Course, Package } from "@/models";
+import { SITE_URL } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  await dbConnect();
+  const course = await Course.findOne({
+    slug: params.slug,
+    $or: [{ isPublished: true }, { isComingSoon: true }],
+    isArchived: { $ne: true },
+    isDeletionPending: { $ne: true },
+  }).select("slug title description shortDescription thumbnail").lean();
+  if (!course) return {};
+
+  const description = (course.shortDescription || course.description).replace(/\s+/g, " ").slice(0, 160);
+  const canonical = `/courses/${encodeURIComponent(course.slug)}`;
+  return {
+    title: course.title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title: course.title,
+      description,
+      url: new URL(canonical, SITE_URL).toString(),
+      type: "website",
+      ...(course.thumbnail ? { images: [course.thumbnail] } : {}),
+    },
+    twitter: {
+      card: course.thumbnail ? "summary_large_image" : "summary",
+      title: course.title,
+      description,
+      ...(course.thumbnail ? { images: [course.thumbnail] } : {}),
+    },
+  };
+}
+
 export default async function CourseDetailPage({ params }: { params: { slug: string } }) {
-  const course = await Course.findOne({ slug: params.slug, isPublished: true, isArchived: { $ne: true }, isDeletionPending: { $ne: true } })
-    .select("slug title description thumbnail totalLessons duration level category instructor")
+  await dbConnect();
+  const course = await Course.findOne({
+    slug: params.slug,
+    $or: [{ isPublished: true }, { isComingSoon: true }],
+    isArchived: { $ne: true },
+    isDeletionPending: { $ne: true },
+  })
+    .select("slug title description shortDescription thumbnail totalLessons duration level category instructor isComingSoon")
     .populate("category", "name")
     .populate("instructor", "name")
     .lean();
@@ -20,9 +61,20 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
   }).select("name slug price discountedPrice").lean();
   const categoryName = (course.category as { name?: string } | null)?.name || "Course";
   const instructorName = (course.instructor as { name?: string } | null)?.name || "AI Explorer";
+  const courseStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: course.title,
+    description: course.shortDescription || course.description,
+    provider: { "@type": "Organization", name: "AI Explorer", sameAs: SITE_URL },
+    url: new URL(`/courses/${encodeURIComponent(course.slug)}`, SITE_URL).toString(),
+    courseMode: "online",
+  };
+  const safeCourseStructuredData = JSON.stringify(courseStructuredData).replace(/</g, "\\u003c");
 
   return (
     <PageShell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeCourseStructuredData }} />
       <div className="mx-auto grid max-w-5xl gap-10 lg:grid-cols-5">
         <div className="lg:col-span-3">
           <nav className="mb-6 flex items-center gap-2 text-sm text-slate-500">
@@ -32,6 +84,7 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
           </nav>
           <img src={course.thumbnail} alt={course.title} className="mb-6 h-72 w-full rounded-3xl object-cover" />
           <span className="badge bg-primary/10 uppercase tracking-wider text-primary">{categoryName}</span>
+          {course.isComingSoon && <span className="ml-2 inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-800">Coming Soon</span>}
           <h1 className="mb-3 mt-3 text-3xl font-bold text-text">{course.title}</h1>
           <p className="text-lg text-slate-600">{course.description}</p>
           <p className="mt-4 text-sm text-slate-500">

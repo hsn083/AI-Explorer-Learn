@@ -31,6 +31,7 @@ const courseSchema = z.object({
   requirements: z.array(z.string().trim().max(300)).default([]),
   isPublished: z.boolean().default(false),
   isFeatured: z.boolean().default(false),
+  isComingSoon: z.boolean().default(false),
 });
 
 export async function GET() {

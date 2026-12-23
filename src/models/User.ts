@@ -18,6 +18,7 @@ export interface IUser extends Document {
   referredBy?: string; // referral code of the person who referred this user
   isActive: boolean;
   isSuspended: boolean;
+  isDeleted: boolean;
   profileImage?: string;
   biography?: string;
   expertise?: string[];
@@ -50,6 +51,7 @@ const userSchema = new Schema<IUser>(
     referredBy: { type: String, uppercase: true }, // stores the referral code used during registration
     isActive: { type: Boolean, default: true },
     isSuspended: { type: Boolean, default: false },
+    isDeleted: { type: Boolean, default: false },
     profileImage: { type: String },
     biography: { type: String, trim: true },
     expertise: [{ type: String, trim: true }],

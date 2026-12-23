@@ -14,6 +14,7 @@ import {
   Referral,
   Settings,
   User,
+  type IPayment,
 } from "@/models";
 import { sendEmail, paymentApprovedEmailHTML, commissionGeneratedEmailHTML } from "@/lib/email";
 import { ensureCommissionWalletLedger, syncReferralCommissionEarnings } from "@/lib/commissions";
@@ -23,11 +24,18 @@ import { splitCommissionAmount } from "@/lib/commission-share";
 export const dynamic = "force-dynamic";
 
 const reviewSchema = z.object({
-  paymentId: z.string().min(1),
+  paymentId: z.string().regex(/^[a-f\d]{24}$/i).optional(),
+  orderId: z.string().regex(/^[a-f\d]{24}$/i).optional(),
   action: z.enum(["approve", "reject"]),
   adminNotes: z.string().trim().max(1000).optional(),
   rejectionReason: z.string().trim().max(1000).optional(),
 }).superRefine((value, context) => {
+  if (Boolean(value.paymentId) === Boolean(value.orderId)) {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ["paymentId"], message: "Choose exactly one payment or order." });
+  }
+  if (value.orderId && value.action !== "approve") {
+    context.addIssue({ code: z.ZodIssueCode.custom, path: ["action"], message: "Orders can only be approved from this workflow." });
+  }
   if (value.action === "reject" && !value.rejectionReason?.trim()) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ["rejectionReason"], message: "A rejection reason is required." });
   }
@@ -118,13 +126,43 @@ export async function POST(req: Request) {
     await dbConnect();
     const input = reviewSchema.parse(await req.json());
     const admin = auth.user;
-    let payment = await Payment.findById(input.paymentId);
-    if (!payment) return NextResponse.json({ error: "Payment not found." }, { status: 404 });
-
-    const order = await Order.findById(payment.order);
-    const buyer = await User.findById(payment.user);
-    if (!order || !buyer || String(order.user) !== String(payment.user)) {
-      return NextResponse.json({ error: "Order or student record is missing." }, { status: 404 });
+    let payment: IPayment | null;
+    let order;
+    let buyer;
+    if (input.orderId) {
+      order = await Order.findById(input.orderId);
+      if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
+      buyer = await User.findById(order.user);
+      if (!buyer) return NextResponse.json({ error: "Student record is missing." }, { status: 404 });
+      if (!["pending", "pending_verification", "rejected"].includes(order.status)) {
+        return NextResponse.json({ error: "This order cannot be approved in its current state." }, { status: 409 });
+      }
+      if (!order.package && order.deletedCourseSnapshot) {
+        return NextResponse.json({ error: "This course was permanently deleted. Its historical payment cannot grant new course access." }, { status: 409 });
+      }
+      if (!order.package && order.course && !await Course.exists({ _id: order.course, isDeletionPending: { $ne: true } })) {
+        return NextResponse.json({ error: "This course is no longer available and cannot grant new access." }, { status: 409 });
+      }
+      payment = await Payment.findOne({ order: order._id, status: "pending" }).sort({ createdAt: -1 });
+      if (!payment) {
+        payment = await Payment.create({
+          order: order._id,
+          user: buyer._id,
+          amount: order.amount,
+          currency: order.currency,
+          method: "WhatsApp",
+          status: "pending",
+          adminNotes: input.adminNotes || "Confirmed by admin through WhatsApp.",
+        });
+      }
+    } else {
+      payment = await Payment.findById(input.paymentId);
+      if (!payment) return NextResponse.json({ error: "Payment not found." }, { status: 404 });
+      order = await Order.findById(payment.order);
+      buyer = await User.findById(payment.user);
+      if (!order || !buyer || String(order.user) !== String(payment.user)) {
+        return NextResponse.json({ error: "Order or student record is missing." }, { status: 404 });
+      }
     }
     if (Number(payment.amount) !== Number(order.amount)) {
       return NextResponse.json({ error: "Payment amount does not match the order amount." }, { status: 409 });
@@ -190,9 +228,10 @@ export async function POST(req: Request) {
     let newlyApproved = false;
     if (payment.status === "pending") {
       const reviewedAt = new Date();
+      const adminNotes = input.adminNotes || (input.orderId ? "Confirmed by admin through WhatsApp." : undefined);
       const updatedPayment = await Payment.findOneAndUpdate(
         { _id: payment._id, status: "pending" },
-        { $set: { status: "approved", reviewedBy: admin._id, reviewedAt, adminNotes: input.adminNotes } },
+        { $set: { status: "approved", reviewedBy: admin._id, reviewedAt, ...(adminNotes ? { adminNotes } : {}) } },
         { new: true }
       );
       if (!updatedPayment) {
@@ -217,6 +256,9 @@ export async function POST(req: Request) {
       order.approvedAt = payment.reviewedAt || new Date();
       order.verifiedBy = order.approvedBy;
       order.verifiedAt = order.approvedAt;
+      if (input.adminNotes || input.orderId) {
+        order.adminNotes = input.adminNotes || "Confirmed by admin through WhatsApp.";
+      }
       await order.save();
     }
 
@@ -376,6 +418,9 @@ export async function POST(req: Request) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json({ error: error.issues[0]?.message || "Validation error" }, { status: 400 });
+    }
+    if ((error as { code?: number }).code === 11000) {
+      return NextResponse.json({ error: "A payment for this order was created concurrently. Refresh and try again." }, { status: 409 });
     }
     console.error("Review payment error:", error);
     return NextResponse.json({ error: "Could not review this payment." }, { status: 500 });

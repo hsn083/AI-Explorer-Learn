@@ -1,11 +1,36 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/layout/PageShell";
 import { formatPrice } from "@/lib/catalog-helpers";
 import dbConnect from "@/lib/db";
 import { Course, Package } from "@/models";
+import { SITE_URL } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  await dbConnect();
+  const pkg = await Package.findOne({ slug: params.slug, isPublished: true })
+    .select("slug name description shortDescription image")
+    .lean();
+  if (!pkg) return {};
+
+  const description = (pkg.shortDescription || pkg.description).replace(/\s+/g, " ").slice(0, 160);
+  const canonical = `/packages/${encodeURIComponent(pkg.slug)}`;
+  return {
+    title: pkg.name,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title: pkg.name,
+      description,
+      url: new URL(canonical, SITE_URL).toString(),
+      type: "website",
+      ...(pkg.image ? { images: [pkg.image] } : {}),
+    },
+  };
+}
 
 export default async function PackagePage({ params }: { params: { slug: string } }) {
   await dbConnect();

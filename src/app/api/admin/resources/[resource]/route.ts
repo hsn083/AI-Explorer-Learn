@@ -26,7 +26,10 @@ export async function GET(req: Request, { params }: { params: { resource: string
   const limit = Math.min(100, Math.max(1, Number(searchParams.get("limit") || 20)));
   const search = searchParams.get("search")?.trim();
   const query: Record<string, unknown> = {};
-  if (params.resource === "students") query.role = "student";
+  if (params.resource === "students") {
+    query.role = "student";
+    query.isDeleted = { $ne: true };
+  }
   if (params.resource === "instructors") query.role = "instructor";
   if (search) {
     const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -36,6 +39,9 @@ export async function GET(req: Request, { params }: { params: { resource: string
     else if (params.resource === "commissions") query["deletedCourseSnapshot.title"] = regex;
   }
   const findQuery = Model.find(query).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit);
+  if (params.resource === "students" || params.resource === "instructors") {
+    findQuery.select("-password -emailVerificationToken -emailVerificationExpires -passwordResetToken -passwordResetExpires");
+  }
   if (params.resource === "commissions") findQuery.populate("affiliate", "name email").populate("order", "orderNumber amount").populate("course", "title").populate("package", "name");
   if (params.resource === "withdrawals") findQuery.populate("user", "name email").populate("wallet", "availableBalance pendingBalance");
   const [items, total] = await Promise.all([
@@ -69,6 +75,12 @@ export async function POST(req: Request, { params }: { params: { resource: strin
       if (Array.isArray(body.certificateImages)) body.certificateImages = body.certificateImages.filter((value: unknown) => typeof value === "string" && /^https?:\/\//i.test(value.trim())).map((value: string) => value.trim());
     }
     const item = await Model.create(body);
+    if (params.resource === "instructors") {
+      const safeItem = await User.findById(item._id)
+        .select("-password -emailVerificationToken -emailVerificationExpires -passwordResetToken -passwordResetExpires")
+        .lean();
+      return NextResponse.json({ success: true, item: safeItem }, { status: 201 });
+    }
     return NextResponse.json({ success: true, item }, { status: 201 });
   } catch (error: any) {
     if (error?.code === 11000) return NextResponse.json({ error: "This value already exists." }, { status: 409 });

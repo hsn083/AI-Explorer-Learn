@@ -87,7 +87,7 @@ export function PurchaseConfirmation({ item }: { item: PurchaseItem }) {
             <p className="text-sm text-slate-500">Order reference</p>
             <p className="mt-1 font-mono font-semibold text-text">{order.orderNumber}</p>
             <p className="mt-3 text-sm text-slate-600">
-              Your order is not approved yet. Submit payment details in the LMS; WhatsApp is only for purchase communication.
+              Your order is already listed in Orders Management. Send your payment confirmation on WhatsApp with this order reference; the admin will confirm your payment there and activate your package.
             </p>
             <div className="mt-5 flex flex-col gap-3 sm:flex-row">
               {whatsappUrl ? (

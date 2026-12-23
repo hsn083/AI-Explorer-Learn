@@ -20,6 +20,7 @@ interface CourseItem {
   slug: string;
   price?: number;
   isPublished: boolean;
+  isComingSoon?: boolean;
   isArchived?: boolean;
   isDeletionPending?: boolean;
   category?: Option | string;
@@ -71,6 +72,7 @@ interface CourseForm {
   requirements: string;
   isPublished: boolean;
   isFeatured: boolean;
+  isComingSoon: boolean;
   coverImage: string;
   salePrice: string;
   accessDuration: string;
@@ -84,7 +86,7 @@ interface CourseForm {
 const emptyForm: CourseForm = {
   title: "", slug: "", description: "", shortDescription: "", thumbnail: "", previewVideo: "",
   category: "", instructor: "", level: "beginner", language: "English", duration: "",
-  price: "", learningOutcomes: "", requirements: "", isPublished: false, isFeatured: false,
+  price: "", learningOutcomes: "", requirements: "", isPublished: false, isFeatured: false, isComingSoon: false,
   coverImage: "", salePrice: "", accessDuration: "Lifetime", lifetimeAccess: true,
   tags: "", targetAudience: "", prerequisites: "", visibility: "public",
 };
@@ -134,7 +136,7 @@ export default function AdminCoursesPage() {
       level: course.level || "beginner", language: course.language || "English", duration: course.duration || "",
       price: String(course.price ?? ""), learningOutcomes: (course.learningOutcomes || []).join("\n"),
       requirements: (course.requirements || []).join("\n"), isPublished: Boolean(course.isPublished),
-      isFeatured: Boolean(course.isFeatured),
+      isFeatured: Boolean(course.isFeatured), isComingSoon: Boolean(course.isComingSoon),
       coverImage: course.coverImage || "", salePrice: course.salePrice == null ? "" : String(course.salePrice),
       accessDuration: course.accessDuration || "Lifetime", lifetimeAccess: course.lifetimeAccess !== false,
       tags: (course.tags || []).join(", "), targetAudience: (course.targetAudience || []).join("\n"),
@@ -271,7 +273,7 @@ export default function AdminCoursesPage() {
   return (
     <div className="mx-auto max-w-6xl">
       <h1 className="text-2xl font-bold text-text">Courses Management</h1>
-      <p className="mt-1 text-sm text-slate-500">Create and maintain the published course catalog. Safe delete is blocked by history; permanent deletion requires explicit confirmation and preserves financial records.</p>
+      <p className="mt-1 text-sm text-slate-500">Create and maintain the course catalog, including upcoming courses. Safe delete is blocked by history; permanent deletion requires explicit confirmation and preserves financial records.</p>
 
       <form onSubmit={save} className="mt-6 rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
         <div className="mb-5 flex items-center justify-between gap-3">
@@ -322,6 +324,7 @@ export default function AdminCoursesPage() {
         <div className="mt-4 flex flex-wrap gap-5 text-sm">
           <label className="flex items-center gap-2"><input type="checkbox" checked={form.isPublished} disabled={Boolean(courses.find((course) => course._id === editingId)?.isArchived)} onChange={(event) => set("isPublished", event.target.checked)} /> Published{Boolean(courses.find((course) => course._id === editingId)?.isArchived) && <span className="text-xs text-slate-500">(restore before publishing)</span>}</label>
           <label className="flex items-center gap-2"><input type="checkbox" checked={form.isFeatured} onChange={(event) => set("isFeatured", event.target.checked)} /> Featured</label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={form.isComingSoon} onChange={(event) => set("isComingSoon", event.target.checked)} /> Coming Soon</label>
           <label className="flex items-center gap-2"><input type="checkbox" checked={form.lifetimeAccess} onChange={(event) => set("lifetimeAccess", event.target.checked)} /> Lifetime access</label>
         </div>
         <Button type="submit" className="mt-5" disabled={saving}>{saving ? "Saving..." : editingId ? "Save Course" : "Create Course"}</Button>
@@ -332,7 +335,7 @@ export default function AdminCoursesPage() {
         <div className="mt-3 space-y-3">
           {courses.map((course) => (
             <article key={course._id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-100 bg-white p-4">
-              <div><p className="font-semibold text-text">{course.title} {course.isDeletionPending ? <span className="ml-1 rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-800">Deletion pending</span> : course.isArchived && <span className="ml-1 rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">Archived</span>}</p><p className="text-xs text-slate-500">{course.slug} · {course.isDeletionPending ? "Deletion pending" : course.isArchived ? "Archived" : course.isPublished ? "Published" : "Draft"}{course.price != null ? ` · PKR ${course.price}` : ""}</p></div>
+              <div><p className="font-semibold text-text">{course.title} {course.isComingSoon && <span className="ml-1 rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-800">Coming Soon</span>} {course.isDeletionPending ? <span className="ml-1 rounded-full bg-amber-100 px-2 py-1 text-xs text-amber-800">Deletion pending</span> : course.isArchived && <span className="ml-1 rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">Archived</span>}</p><p className="text-xs text-slate-500">{course.slug} · {course.isDeletionPending ? "Deletion pending" : course.isArchived ? "Archived" : course.isPublished ? "Published" : "Draft"}{course.price != null ? ` · PKR ${course.price}` : ""}</p></div>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={() => edit(course)} disabled={course.isDeletionPending}>Edit</Button>
                 {course.isDeletionPending

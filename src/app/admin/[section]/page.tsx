@@ -47,10 +47,14 @@ export default function AdminSectionPage() {
     event?.preventDefault();
     if (!resource) return;
     try {
+      const payload = { ...draft };
+      if (resource === "students" && !String(payload.password || "").trim()) {
+        delete payload.password;
+      }
       const response = await apiFetch(editingId ? `/api/admin/resources/${resource}/${editingId}` : `/api/admin/resources/${resource}`, {
         method: editingId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(draft),
+        body: JSON.stringify(payload),
       });
       const data = await readApiResponse(response);
       if (!response.ok) throw new Error(data.error || "Could not save record.");
@@ -77,6 +81,7 @@ export default function AdminSectionPage() {
       certificateImages: Array.isArray(item.certificateImages) ? item.certificateImages : [],
       qualifications: Array.isArray(item.qualifications) ? item.qualifications.join("\n") : item.qualifications || (Array.isArray(item.certificates) ? item.certificates.join("\n") : item.certificates || ""),
       isActive: item.isActive !== false,
+      password: "",
     });
     setShowForm(true);
   };
@@ -98,7 +103,10 @@ export default function AdminSectionPage() {
   };
 
   const remove = async (id: string) => {
-    if (!window.confirm("Delete this record?")) return;
+    const confirmation = resource === "students"
+      ? "Delete this student account? They will no longer be able to log in, their account profile will be anonymized, and order/financial history will be retained."
+      : "Delete this record?";
+    if (!window.confirm(confirmation)) return;
     try {
       const response = await apiFetch(`/api/admin/resources/${resource}/${id}`, { method: "DELETE" });
       const data = await readApiResponse(response);
@@ -138,8 +146,11 @@ export default function AdminSectionPage() {
       {showForm && (
         <form onSubmit={saveDraft} className="mt-6 grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
           {sectionKey === "categories" && <>{field("name","Category name","text",true)}{field("description","Description")}{field("sortOrder","Display order","number")}<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.isActive !== false} onChange={(e) => setDraft((c) => ({ ...c, isActive: e.target.checked }))}/>Enabled</label></>}
+          {sectionKey === "students" && <>{field("name","Full name","text",true)}{field("email","Email","email",true)}{field("phone","Phone","tel")}<label className="block text-sm font-medium text-slate-700">New password (leave blank to keep current)
+            <input type="password" autoComplete="new-password" minLength={6} maxLength={128} value={draft.password || ""} onChange={(e) => setDraft((current) => ({ ...current, password: e.target.value }))} className="mt-1 block w-full rounded-xl border border-slate-200 px-3 py-2" />
+          </label></>}
           {sectionKey === "instructors" && <>{field("name","Full name","text",true)}{field("email","Email","email",true)}{field("phone","Phone","tel")}{!editingId && field("password","Temporary password","password")}<ImageUploadField label="Instructor profile image" folder="instructors" value={draft.profileImage || ""} onChange={(value) => setDraft((current) => ({ ...current, profileImage: value }))} />{field("biography","Biography")}{field("expertise","Expertise (comma-separated)")}<label className="grid gap-1 text-sm font-medium text-slate-700">Qualifications (one per line)<textarea value={draft.qualifications || ""} onChange={(e) => setDraft((current) => ({ ...current, qualifications: e.target.value }))} rows={4} className="rounded-xl border border-slate-200 px-3 py-2" /></label><div className="sm:col-span-2"><p className="mb-2 text-sm font-medium text-slate-700">Certificate / achievement images</p>{(draft.certificateImages || []).map((url: string, index: number) => <div key={`${url}-${index}`} className="mb-3 flex items-center gap-3"><img src={url} alt={`Certificate ${index + 1}`} className="h-20 w-28 rounded-lg border border-slate-200 object-cover" /><button type="button" onClick={() => setDraft((current) => ({ ...current, certificateImages: (current.certificateImages || []).filter((_: string, itemIndex: number) => itemIndex !== index) }))} className="text-xs font-medium text-red-600 hover:underline">Remove</button></div>)}<ImageUploadField label="Add certificate image" folder="instructors" value="" onChange={(url) => { if (url) setDraft((current) => ({ ...current, certificateImages: [...(current.certificateImages || []), url] })); }} /></div><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.isActive !== false} onChange={(e) => setDraft((c) => ({ ...c, isActive: e.target.checked }))}/>Active</label></>}
-          <div className="sm:col-span-2"><Button type="submit">{editingId ? "Update instructor" : "Save record"}</Button></div>
+          <div className="sm:col-span-2"><Button type="submit">{editingId ? `Update ${sectionKey === "students" ? "student" : "instructor"}` : "Save record"}</Button></div>
         </form>
       )}
       {resource && (
@@ -169,7 +180,8 @@ export default function AdminSectionPage() {
                       ) : sectionKey === "withdrawals" ? (
                         <select value={item.status || "pending"} onChange={(e) => update(item._id, { status: e.target.value, processedBy: undefined })} className="rounded border border-slate-200 px-2 py-1"><option>pending</option><option>processing</option><option>approved</option><option>paid</option><option>rejected</option></select>
                       ) : null}
-                      {sectionKey === "instructors" && <button onClick={() => startEdit(item)} className="text-primary hover:underline">Edit details</button>}
+                      {(sectionKey === "students" || sectionKey === "instructors") && <button onClick={() => startEdit(item)} className="text-primary hover:underline">Edit details</button>}
+                      {sectionKey === "students" && <button onClick={() => remove(item._id)} className="text-red-600 hover:underline">Delete account</button>}
                       {createAllowed && <button onClick={() => remove(item._id)} className="text-red-600 hover:underline">Delete</button>}
                     </div>
                   </td>

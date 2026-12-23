@@ -1,13 +1,9 @@
 import { randomBytes } from "crypto";
 import { Certificate, Course, Enrollment } from "@/models";
+import { getApplicationOrigin } from "@/lib/site-url";
 
 function applicationOrigin() {
-  const candidate = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  try {
-    return new URL(candidate).origin;
-  } catch {
-    return "http://localhost:3000";
-  }
+  return getApplicationOrigin();
 }
 
 export async function ensureCourseCertificate(input: {

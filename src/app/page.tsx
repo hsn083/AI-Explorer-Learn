@@ -15,9 +15,53 @@ import {
 import { PageShell } from "@/components/layout/PageShell";
 import { formatPrice } from "@/lib/catalog-helpers";
 import dbConnect from "@/lib/db";
+import { getSettings } from "@/lib/settings";
+import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site-url";
 import { Course, Lesson, Package, User } from "@/models";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSettings(["seoTitle", "seoDescription", "seoKeywords", "openGraphImage", "googleVerificationCode"]);
+  const title = typeof settings.seoTitle === "string" && settings.seoTitle.trim()
+    ? settings.seoTitle.trim()
+    : "AI Explorer | Practical Online Courses in Pakistan";
+  const description = typeof settings.seoDescription === "string" && settings.seoDescription.trim()
+    ? settings.seoDescription.trim().slice(0, 320)
+    : "Learn practical AI, design, video editing, digital marketing, and web development skills with flexible online courses from AI Explorer.";
+  const keywords = typeof settings.seoKeywords === "string"
+    ? settings.seoKeywords.split(",").map((keyword) => keyword.trim()).filter(Boolean)
+    : [];
+  const openGraphImage = typeof settings.openGraphImage === "string" && settings.openGraphImage.trim()
+    ? settings.openGraphImage.trim()
+    : undefined;
+  const verificationCode = typeof settings.googleVerificationCode === "string" && settings.googleVerificationCode.trim()
+    ? settings.googleVerificationCode.trim()
+    : process.env.GOOGLE_SITE_VERIFICATION;
+
+  return {
+    title,
+    description,
+    keywords,
+    alternates: { canonical: "/" },
+    ...(verificationCode ? { verification: { google: verificationCode } } : {}),
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      url: SITE_URL,
+      siteName: "AI Explorer",
+      ...(openGraphImage ? { images: [openGraphImage] } : {}),
+    },
+    twitter: {
+      card: openGraphImage ? "summary_large_image" : "summary",
+      title,
+      description,
+      ...(openGraphImage ? { images: [openGraphImage] } : {}),
+    },
+  };
+}
 
 const steps = [
   {

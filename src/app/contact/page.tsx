@@ -1,5 +1,4 @@
 import { PageShell, PageHeader } from "@/components/layout/PageShell";
-import { Settings } from "@/models";
 import {
   SUPPORT_EMAIL,
   SUPPORT_LOCATION,
@@ -12,14 +11,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function ContactPage() {
-  const rows = await Settings.find({
-    key: { $in: ["supportWhatsappNumber", "whatsappBusinessNumber"] },
-    isPublic: true,
-  }).select("key value").lean();
-  const values = new Map(rows.map(({ key, value }) => [key, value]));
-  const whatsapp = values.get("supportWhatsappNumber") || values.get("whatsappBusinessNumber");
-  const whatsappNumber = typeof whatsapp === "string" ? whatsapp.replace(/\D/g, "") : "";
-  const whatsappUrl = `https://wa.me/${whatsappNumber || SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent("Hello AI Explorer, I need support.")}`;
+  const whatsappUrl = `https://wa.me/${SUPPORT_PHONE.replace(/\D/g, "")}?text=${encodeURIComponent("Hello AI Explorer, I need support.")}`;
   return (
     <PageShell>
       <PageHeader title="Contact Us" subtitle="Questions about courses, payments or your account? We're here to help." />

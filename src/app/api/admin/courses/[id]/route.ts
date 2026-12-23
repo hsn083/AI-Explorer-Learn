@@ -46,6 +46,7 @@ const courseSchema = z.object({
   requirements: z.array(z.string().trim().max(300)),
   isPublished: z.boolean(),
   isFeatured: z.boolean(),
+  isComingSoon: z.boolean(),
 });
 
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {

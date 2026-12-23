@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import dbConnect from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { Order, Payment, Settings } from "@/models";
+import { Order, Payment } from "@/models";
+import { SUPPORT_PHONE } from "@/lib/contact-info";
 
 export const dynamic = "force-dynamic";
 
@@ -22,10 +23,7 @@ export async function GET(
     .lean();
   if (!order) return NextResponse.json({ error: "Order not found." }, { status: 404 });
 
-  const [payments, whatsappSetting] = await Promise.all([
-    Payment.find({ order: order._id }).sort({ createdAt: -1 }).lean(),
-    Settings.findOne({ key: "whatsappBusinessNumber", isPublic: true }).select("value").lean(),
-  ]);
+  const payments = await Payment.find({ order: order._id }).sort({ createdAt: -1 }).lean();
   const safeOrder = {
     ...order,
     paymentProof: undefined,
@@ -48,6 +46,6 @@ export async function GET(
       })),
     },
     student: { name: auth.user.name, email: auth.user.email },
-    whatsappNumber: typeof whatsappSetting?.value === "string" ? whatsappSetting.value : "",
+    whatsappNumber: SUPPORT_PHONE,
   });
 }

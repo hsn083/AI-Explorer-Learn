@@ -104,6 +104,7 @@ export async function getCurrentUser(allowedRoles: UserRole[] = ALL_ROLES) {
       user &&
       user.isActive &&
       !user.isSuspended &&
+      !user.isDeleted &&
       user.role === payload.role &&
       hasRole(user.role, allowedRoles)
     ) return user;

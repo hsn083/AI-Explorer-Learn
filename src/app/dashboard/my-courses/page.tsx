@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "react-hot-toast";
+import { apiFetch, readApiResponse } from "@/lib/api-response";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Thumbnail } from "@/components/ui/thumbnail";
@@ -9,11 +13,28 @@ import { LoadingBox, ErrorBox, EmptyBox } from "@/components/dashboard/State";
 
 export default function MyCoursesPage() {
   const { data, loading, error } = useSummary();
+  const router = useRouter();
+  const [retakingCourseId, setRetakingCourseId] = useState("");
   if (loading) return <LoadingBox />;
   if (error || !data) return <ErrorBox message={error || "Could not load courses"} />;
 
   const active = data.enrollments.filter((e) => e.status === "active");
   const completed = data.enrollments.filter((e) => e.status === "completed");
+
+  const retakeCourse = async (courseId?: string) => {
+    if (!courseId) return;
+    setRetakingCourseId(courseId);
+    try {
+      const response = await apiFetch(`/api/student/courses/${courseId}/retake`, { method: "POST" });
+      const result = await readApiResponse(response);
+      if (!response.ok) throw new Error(result.error || "Could not retake this course.");
+      toast.success("Course restarted. Your progress has been reset.");
+      router.push(`/dashboard/my-courses/${courseId}`);
+    } catch (retakeError) {
+      toast.error(retakeError instanceof Error ? retakeError.message : "Could not retake this course.");
+      setRetakingCourseId("");
+    }
+  };
 
   return (
     <div>
@@ -62,6 +83,16 @@ export default function MyCoursesPage() {
                 {e.course?.thumbnail && <Thumbnail src={e.course.thumbnail} alt={e.course.title} width={80} height={53} className="mx-auto" />}
                 <h3 className="mt-2 font-medium text-text text-sm">{e.course?.title}</h3>
                 <p className="text-xs text-slate-500">{e.lessonsCompleted}/{e.totalLessons} lessons</p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  fullWidth
+                  className="mt-3"
+                  disabled={Boolean(retakingCourseId)}
+                  onClick={() => void retakeCourse(e.course?._id)}
+                >
+                  {retakingCourseId === e.course?._id ? "Preparing..." : "Retake Course"}
+                </Button>
               </div>
             ))}
           </div>
