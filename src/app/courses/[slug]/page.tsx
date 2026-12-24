@@ -2,10 +2,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/layout/PageShell";
+import { FreePreviewLessons, type FreePreviewModule } from "@/components/courses/FreePreviewLessons";
 import { formatPrice } from "@/lib/catalog-helpers";
 import dbConnect from "@/lib/db";
-import { Course, Package } from "@/models";
+import { Course, Lesson, Module, Package } from "@/models";
 import { SITE_URL } from "@/lib/site-url";
+import { extractYoutubeVideoId, isYoutubeVideoId } from "@/lib/youtube";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +51,7 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
     isArchived: { $ne: true },
     isDeletionPending: { $ne: true },
   })
-    .select("slug title description shortDescription thumbnail totalLessons duration level category instructor isComingSoon")
+    .select("_id slug title description shortDescription thumbnail totalLessons duration level category instructor isComingSoon isPublished isArchived visibility")
     .populate("category", "name")
     .populate("instructor", "name")
     .lean();
@@ -59,6 +61,48 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
     isPublished: true,
     includedCourses: { $in: [course.slug, String(course._id)] },
   }).select("name slug price discountedPrice").lean();
+  let previewModules: FreePreviewModule[] = [];
+  if (
+    course.isPublished &&
+    !course.isArchived &&
+    (!course.visibility || course.visibility === "public")
+  ) {
+    const modules = await Module.find({ course: course._id, isVisible: true })
+      .sort({ order: 1 })
+      .select("_id title order")
+      .lean();
+    const lessons = modules.length
+      ? await Lesson.find({
+          course: course._id,
+          module: { $in: modules.map((module) => module._id) },
+          isPublished: true,
+          isPreview: true,
+        })
+          .sort({ module: 1, order: 1 })
+          .select("_id module title description richTextContent duration videoUrl youtubeVideoId videoProvider providerVideoId")
+          .lean()
+      : [];
+    previewModules = modules
+      .map((module) => ({
+        _id: String(module._id),
+        title: module.title,
+        lessons: lessons
+          .filter((lesson) => String(lesson.module) === String(module._id))
+          .map((lesson) => ({
+            _id: String(lesson._id),
+            title: lesson.title,
+            description: lesson.description,
+            richTextContent: lesson.richTextContent,
+            duration: lesson.duration,
+            youtubeVideoId: isYoutubeVideoId(lesson.youtubeVideoId)
+              ? lesson.youtubeVideoId
+              : lesson.videoProvider === "youtube" && isYoutubeVideoId(lesson.providerVideoId)
+                ? lesson.providerVideoId
+                : extractYoutubeVideoId(lesson.videoUrl || "") || undefined,
+          })),
+      }))
+      .filter((module) => module.lessons.length > 0);
+  }
   const categoryName = (course.category as { name?: string } | null)?.name || "Course";
   const instructorName = (course.instructor as { name?: string } | null)?.name || "AI Explorer";
   const courseStructuredData = {
@@ -117,6 +161,7 @@ export default async function CourseDetailPage({ params }: { params: { slug: str
           </div>
         </aside>
       </div>
+      <FreePreviewLessons modules={previewModules} />
     </PageShell>
   );
 }
