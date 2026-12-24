@@ -170,7 +170,7 @@ export function YouTubeVideoPlayer({
   }, [error, playing, videoId]);
 
   return (
-    <div className="relative aspect-video overflow-hidden rounded-xl bg-slate-950">
+    <div className="relative aspect-video w-full min-w-0 max-w-full overflow-hidden rounded-xl bg-slate-950">
       {error ? (
         <div role="alert" className="absolute inset-0 flex items-center justify-center bg-slate-900 p-6 text-center text-sm text-white">
           {error}
