@@ -9,6 +9,8 @@ interface YouTubePlayerErrorEvent {
 }
 
 interface YouTubePlayerOptions {
+  width: number;
+  height: number;
   videoId: string;
   playerVars: {
     autoplay: 1;
@@ -28,6 +30,7 @@ interface YouTubePlayerInstance {
   getIframe: () => HTMLIFrameElement;
   getCurrentTime: () => number;
   getDuration: () => number;
+  setSize: (width: number, height: number) => void;
 }
 
 interface YouTubeApi {
@@ -87,6 +90,7 @@ export function YouTubeVideoPlayer({
 }) {
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState(isYoutubeVideoId(videoId) ? "" : unavailableMessage);
+  const playerWrapper = useRef<HTMLDivElement>(null);
   const playerContainer = useRef<HTMLDivElement>(null);
   const playerInstance = useRef<YouTubePlayerInstance | null>(null);
   const titleRef = useRef(title);
@@ -105,10 +109,16 @@ export function YouTubeVideoPlayer({
     let heartbeatTimer: number | null = null;
     let lastHeartbeatAt = 0;
     let flushProgress: (() => void) | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+    let resizeFallback: (() => void) | null = null;
     loadYouTubeApi()
       .then(() => {
-        if (cancelled || !playerContainer.current || !window.YT?.Player) return;
+        const wrapper = playerWrapper.current;
+        if (cancelled || !wrapper || !playerContainer.current || !window.YT?.Player) return;
+        const initialSize = wrapper.getBoundingClientRect();
         playerInstance.current = new window.YT.Player(playerContainer.current, {
+          width: Math.round(initialSize.width),
+          height: Math.round(initialSize.height),
           videoId,
           playerVars: {
             autoplay: 1,
@@ -119,13 +129,32 @@ export function YouTubeVideoPlayer({
           events: {
             onError: () => setError(unavailableMessage),
             onReady: (event) => {
-              const iframe = event.target.getIframe();
-              iframe.style.position = "absolute";
-              iframe.style.inset = "0";
-              iframe.style.width = "100%";
-              iframe.style.height = "100%";
-              iframe.setAttribute("title", titleRef.current);
-              iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+              const resizePlayer = () => {
+                const width = Math.round(wrapper.getBoundingClientRect().width);
+                const height = Math.round(wrapper.getBoundingClientRect().height);
+                if (width <= 0 || height <= 0) return;
+
+                event.target.setSize(width, height);
+                const iframe = event.target.getIframe();
+                iframe.style.position = "absolute";
+                iframe.style.top = "0";
+                iframe.style.left = "0";
+                iframe.style.width = `${width}px`;
+                iframe.style.height = `${height}px`;
+                iframe.style.maxWidth = "100%";
+                iframe.style.display = "block";
+                iframe.setAttribute("title", titleRef.current);
+                iframe.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+              };
+
+              resizePlayer();
+              if (typeof ResizeObserver !== "undefined") {
+                resizeObserver = new ResizeObserver(resizePlayer);
+                resizeObserver.observe(wrapper);
+              } else {
+                resizeFallback = resizePlayer;
+                window.addEventListener("resize", resizeFallback);
+              }
             },
             onStateChange: (event) => {
               const recordPlayback = () => {
@@ -163,6 +192,8 @@ export function YouTubeVideoPlayer({
     return () => {
       cancelled = true;
       if (heartbeatTimer !== null) window.clearInterval(heartbeatTimer);
+      resizeObserver?.disconnect();
+      if (resizeFallback) window.removeEventListener("resize", resizeFallback);
       flushProgress?.();
       playerInstance.current?.destroy();
       playerInstance.current = null;
@@ -170,7 +201,7 @@ export function YouTubeVideoPlayer({
   }, [error, playing, videoId]);
 
   return (
-    <div className="relative aspect-video w-full min-w-0 max-w-full overflow-hidden rounded-xl bg-slate-950">
+    <div ref={playerWrapper} className="relative aspect-video w-full min-w-0 max-w-full overflow-hidden rounded-xl bg-slate-950">
       {error ? (
         <div role="alert" className="absolute inset-0 flex items-center justify-center bg-slate-900 p-6 text-center text-sm text-white">
           {error}

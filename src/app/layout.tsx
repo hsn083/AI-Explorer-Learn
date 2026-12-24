@@ -42,8 +42,12 @@ export const metadata: Metadata = {
     description: "Learn practical digital skills and build your career with flexible online courses from AI Explorer.",
   },
   icons: {
-    icon: [{ url: "/icon.png?v=2", type: "image/png" }],
-    apple: [{ url: "/icon.png?v=2", type: "image/png" }],
+    icon: [
+      { url: "/favicon.ico", type: "image/x-icon", sizes: "any" },
+      { url: "/favicon.png", type: "image/png", sizes: "48x48" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
   },
 };
 
