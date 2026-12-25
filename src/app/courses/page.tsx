@@ -95,7 +95,7 @@ export default function CoursesPage() {
                       <h3 className="mb-2 break-words text-base font-bold text-text transition-colors hover:text-primary sm:text-lg">{course.title}</h3>
                     </Link>
                     <p className="mb-4 min-h-10 break-words text-[11px] text-slate-500 sm:text-xs">
-                      By {course.instructor?.name || "AI Explorer"} · {course.totalLessons} lessons · ★ {course.averageRating}
+                      By {course.instructor?.name || "AI Explorer"} · {course.totalLessons} lessons · ★ {course.averageRating || 5}
                     </p>
                     <div className="mt-auto flex justify-end pt-2">
                       <Link
