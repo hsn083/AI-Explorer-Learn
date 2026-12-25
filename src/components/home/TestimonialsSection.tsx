@@ -28,23 +28,38 @@ export function TestimonialsSection({ testimonials }: { testimonials: PublicTest
             : null;
           return (
             <article key={testimonial._id} className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm">
-              <div className="aspect-video w-full overflow-hidden bg-slate-100">
-                {testimonial.mediaType === "image" ? (
-                  <img src={testimonial.mediaUrl} alt={`${testimonial.name} review`} loading="lazy" className="h-full w-full object-cover" />
-                ) : youtubeVideoId ? (
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${youtubeVideoId}`}
-                    title={`${testimonial.name} video review`}
+              {testimonial.mediaType === "image" ? (
+                <a
+                  href={testimonial.mediaUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Open full-size review photo from ${testimonial.name}`}
+                  className="flex max-h-56 w-full items-center justify-center overflow-hidden bg-slate-100 p-3"
+                >
+                  <img
+                    src={testimonial.mediaUrl}
+                    alt={`${testimonial.name} review`}
                     loading="lazy"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowFullScreen
-                    className="h-full w-full border-0"
+                    className="h-auto max-h-48 w-auto max-w-full object-contain"
                   />
-                ) : (
-                  <video src={testimonial.mediaUrl} controls preload="metadata" className="h-full w-full object-contain" aria-label={`${testimonial.name} video review`} />
-                )}
-              </div>
+                </a>
+              ) : (
+                <div className="aspect-video w-full overflow-hidden bg-slate-100">
+                  {youtubeVideoId ? (
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${youtubeVideoId}`}
+                      title={`${testimonial.name} video review`}
+                      loading="lazy"
+                      referrerPolicy="strict-origin-when-cross-origin"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      className="h-full w-full border-0"
+                    />
+                  ) : (
+                    <video src={testimonial.mediaUrl} controls preload="metadata" className="h-full w-full object-contain" aria-label={`${testimonial.name} video review`} />
+                  )}
+                </div>
+              )}
               <div className="flex flex-1 flex-col p-5">
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <div className="flex text-amber-500" aria-label={`${testimonial.rating} out of 5 stars`}>
