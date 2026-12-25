@@ -4,6 +4,7 @@ import { apiFetch, readApiResponse } from "@/lib/api-response";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { ImageUploadField } from "@/components/ui/ImageUploadField";
+import { VideoUploadField } from "@/components/admin/VideoUploadField";
 import { Button } from "@/components/ui/button";
 
 interface Testimonial {
@@ -150,12 +151,12 @@ export default function AdminTestimonialsPage() {
               <option value="image">Photo</option>
               <option value="video">Video</option>
             </select>
-            <span className="text-xs font-normal text-slate-500">{form.mediaType === "image" ? "Upload a JPG, PNG, or WEBP image (max 5 MB)." : "Paste an HTTPS YouTube, MP4, WebM, or OGG video URL."}</span>
+            <span className="text-xs font-normal text-slate-500">{form.mediaType === "image" ? "Upload a JPG, PNG, or WEBP image (max 5 MB)." : "Upload an MP4, WebM, or OGG video (max 100 MB)."}</span>
           </label>
           {form.mediaType === "image" ? (
             <ImageUploadField label="Review photo" folder="testimonials" value={form.mediaUrl} onChange={(value) => set("mediaUrl", value)} />
           ) : (
-            <Field label="Video URL" value={form.mediaUrl} onChange={(value) => set("mediaUrl", value)} type="url" required maxLength={2000} placeholder="https://youtu.be/... or https://.../review.mp4" />
+            <VideoUploadField value={form.mediaUrl} onChange={(value) => set("mediaUrl", value)} />
           )}
         </div>
         <label className="mt-4 flex items-center gap-2 text-sm">

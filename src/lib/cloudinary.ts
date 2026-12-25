@@ -10,7 +10,7 @@ export class CloudinaryUploadError extends Error {
   }
 }
 
-function getCloudinary() {
+function getCloudinaryConfiguration() {
   const cloudName = process.env.CLOUDINARY_CLOUD_NAME?.trim();
   const apiKey = process.env.CLOUDINARY_API_KEY?.trim();
   const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim();
@@ -20,19 +20,38 @@ function getCloudinary() {
     !apiSecret && "CLOUDINARY_API_SECRET",
   ].filter(Boolean);
 
-  if (missing.length) {
+  if (!cloudName || !apiKey || !apiSecret) {
     throw new CloudinaryConfigurationError(
       `Cloudinary is not configured. Set ${missing.join(", ")} in the server environment.`
     );
   }
 
-  cloudinary.config({
-    cloud_name: cloudName,
-    api_key: apiKey,
-    api_secret: apiSecret,
-    secure: true,
-  });
+  return { cloudName, apiKey, apiSecret };
+}
+
+function getCloudinary() {
+  const configuration = getCloudinaryConfiguration();
+  cloudinary.config({ ...configuration, secure: true });
   return cloudinary;
+}
+
+export function createTestimonialVideoUploadSignature(uploaderId: string) {
+  const { cloudName, apiKey, apiSecret } = getCloudinaryConfiguration();
+  cloudinary.config({ cloud_name: cloudName, api_key: apiKey, api_secret: apiSecret, secure: true });
+  const timestamp = Math.floor(Date.now() / 1000);
+  const folder = "ai-explorer/testimonials";
+  const publicId = `${uploaderId}-${randomUUID()}`;
+  const allowedFormats = ["mp4", "webm", "ogg"];
+  const params = { folder, public_id: publicId, timestamp, allowed_formats: allowedFormats };
+  return {
+    cloudName,
+    apiKey,
+    timestamp,
+    folder,
+    publicId,
+    allowedFormats,
+    signature: cloudinary.utils.api_sign_request(params, apiSecret),
+  };
 }
 
 async function uploadBuffer(
