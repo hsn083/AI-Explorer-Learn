@@ -4,6 +4,7 @@ export type CloudinaryImageFolder =
   | "courses"
   | "packages"
   | "blog"
+  | "testimonials"
   | "site-assets";
 
 export const MAX_IMAGE_UPLOAD_SIZE = 5 * 1024 * 1024;

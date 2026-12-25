@@ -75,8 +75,8 @@ export default function CoursesPage() {
         {!loading && error && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-700">{error}</p>}
         {!loading && !error && visibleCourses.length === 0 && <p className="py-12 text-center text-sm text-slate-500">No courses are available.</p>}
         {!loading && !error && [
-          { title: "Coming Soon", courses: comingSoonCourses },
           { title: "Available Courses", courses: availableCourses },
+          { title: "Coming Soon", courses: comingSoonCourses },
         ].filter((group) => group.courses.length > 0).map((group) => (
           <section key={group.title} className="mb-10">
             <h2 className="mb-4 text-xl font-bold text-text">{group.title}</h2>

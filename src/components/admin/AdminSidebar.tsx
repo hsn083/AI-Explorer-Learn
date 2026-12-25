@@ -15,6 +15,7 @@ import {
   ListTree,
   LockKeyhole,
   Menu,
+  MessageSquareQuote,
   Package,
   Settings,
   ShoppingCart,
@@ -28,6 +29,7 @@ import { DashboardBrand } from "@/components/dashboard/DashboardBrand";
 
 const iconBySlug = {
   courses: BookOpen,
+  testimonials: MessageSquareQuote,
   categories: ListTree,
   packages: Package,
   lessons: FileText,

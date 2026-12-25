@@ -13,6 +13,7 @@ const folders = new Set<CloudinaryImageFolder>([
   "courses",
   "packages",
   "blog",
+  "testimonials",
   "site-assets",
 ]);
 

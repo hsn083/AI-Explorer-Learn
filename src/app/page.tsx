@@ -18,7 +18,8 @@ import dbConnect from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import type { Metadata } from "next";
 import { GOOGLE_SITE_VERIFICATION_CODE, SITE_URL } from "@/lib/site-url";
-import { Course, Lesson, Package, User } from "@/models";
+import { Course, Lesson, Package, Testimonial, User } from "@/models";
+import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 
 export const dynamic = "force-dynamic";
 
@@ -106,7 +107,7 @@ const faqs = [
 
 export default async function HomePage() {
   await dbConnect();
-  const [courseRecords, packages, instructorRecords] = await Promise.all([
+  const [courseRecords, packages, instructorRecords, testimonialRecords] = await Promise.all([
     Course.find({
       isPublished: true,
       isArchived: { $ne: true },
@@ -125,6 +126,11 @@ export default async function HomePage() {
       .sort({ name: 1 })
       .limit(4)
       .lean(),
+    Testimonial.find({ isPublished: true })
+      .sort({ order: 1, createdAt: -1 })
+      .limit(6)
+      .select("_id name designation quote rating mediaType mediaUrl")
+      .lean(),
   ]);
   const lessonCounts = await Lesson.aggregate([
     { $match: { course: { $in: courseRecords.map((course) => course._id) }, isPublished: true } },
@@ -139,6 +145,11 @@ export default async function HomePage() {
     rating: course.averageRating || 0,
   }));
   const instructors = instructorRecords;
+  const testimonials = testimonialRecords.map((testimonial) => ({
+    ...testimonial,
+    _id: String(testimonial._id),
+    mediaType: testimonial.mediaType as "image" | "video",
+  }));
   const stats = [
     { value: "90+", label: "Students", icon: Users },
     { value: "6+", label: "Available courses", icon: BookOpen },
@@ -286,6 +297,7 @@ export default async function HomePage() {
         </section>
 
         <section className="mentors-section">
+          <TestimonialsSection testimonials={testimonials} />
           <div className="home-section">
             <div className="section-heading">
               <span className="eyebrow">Guidance from people in the field</span>

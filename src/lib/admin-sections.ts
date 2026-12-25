@@ -1,5 +1,6 @@
 export const ADMIN_SECTIONS = [
   { slug: "courses", title: "Courses Management", description: "Review and maintain the course catalog." },
+  { slug: "testimonials", title: "Reviews & Testimonials", description: "Manage learner reviews displayed on the homepage." },
   { slug: "categories", title: "Categories Management", description: "Organize courses into platform categories." },
   { slug: "packages", title: "Packages Management", description: "Manage course bundles and package settings." },
   { slug: "lessons", title: "Lessons Management", description: "Review lessons and course learning content." },
