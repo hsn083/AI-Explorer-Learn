@@ -89,7 +89,7 @@ export default function AdminPaymentMethodsPage() {
   };
 
   const deleteMethod = async (method: PaymentMethodItem) => {
-    if (!window.confirm(`Delete ${method.name}?`)) return;
+    if (!window.confirm(`Delete ${method.name}? This removes it from checkout; existing order and payment records will remain in history.`)) return;
     try {
       const response = await apiFetch(`/api/admin/payment-methods/${method._id}`, { method: "DELETE" });
       const data = await readApiResponse(response);

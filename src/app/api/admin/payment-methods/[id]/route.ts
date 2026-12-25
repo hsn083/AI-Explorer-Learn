@@ -66,11 +66,6 @@ export async function DELETE(_req: Request, { params }: { params: { id: string }
   await dbConnect();
   const method = await PaymentMethod.findById(params.id);
   if (!method) return NextResponse.json({ error: "Payment method not found." }, { status: 404 });
-  const used = await Payment.exists({ method: method.slug });
-  const usedByOrder = await Order.exists({ paymentMethod: method.slug });
-  if (used || usedByOrder) {
-    return NextResponse.json({ error: "This method has purchase history; disable it instead of deleting it." }, { status: 409 });
-  }
   await method.deleteOne();
   return NextResponse.json({ success: true });
 }
